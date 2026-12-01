@@ -184,11 +184,15 @@ Pour chaque source citée par le LLM 1, nous avons ouvert le lien et comparé l'
 
 ## Source pivot
 
-**Source retenue :** [Scripting, documentation officielle de Roblox](https://create.roblox.com/docs/scripting).
+**Source retenue :** [Onboarding for developers, documentation officielle de Roblox](https://create.roblox.com/docs/onboarding/developers).
 
-Cette page présente les scripts, le langage Luau, leurs types et leur emplacement dans le jeu. Elle renvoie aussi vers les pages sur le modèle client-serveur et les événements. Elle reprend donc en détail la plupart des thèmes résumés par les LLM.
+Nous avions d'abord pensé à la page [Scripting](https://create.roblox.com/docs/scripting). En la comparant avec la réponse du LLM 1, nous avons constaté qu'elle explique bien Luau et son lien avec Lua 5.1, mais qu'elle ne présente ni les trois types de scripts, ni le modèle client-serveur, ni les RemoteEvents.
 
-[À CONFIRMER : comparer cette page avec la réponse du LLM 1. Si elle ne couvre pas un thème important, le préciser ici.]
+La page « Onboarding for developers » couvre beaucoup mieux la synthèse du LLM. Elle s'adresse aux programmeurs qui découvrent Roblox et explique en détail le modèle de données et l'Explorer, les types de scripts, le modèle client-serveur, la réplication et la validation des données reçues du client.
+
+Elle ne traite pas des systèmes d'exploitation ni de la publication. Pour ces deux thèmes, nous utilisons les pages [Roblox Studio setup](https://create.roblox.com/docs/studio/setup) et [Publication des jeux](https://create.roblox.com/docs/production/publishing/publish-games-and-places).
+
+Cette page nuance aussi la réponse du LLM : elle recommande d'éviter les LocalScripts, alors que le LLM les présente comme un des trois types de scripts de base.
 
 ## Corpus pour les notes de cours
 
