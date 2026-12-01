@@ -160,19 +160,15 @@ Pour chaque source citée par le LLM 1, nous avons ouvert le lien et comparé l'
 
 | Affirmation de l'IA | Source citée | Le lien fonctionne ? | Verdict | Preuve ou commentaire |
 |---|---|---|---|---|
-| [À REMPLIR] | [lien] | Oui / Non | Fidèle / Extrapolé / Faux | [section de la page qui le confirme ou le contredit] |
-| [À REMPLIR] | [lien] | | | |
-| [À REMPLIR] | [lien] | | | |
-| [À REMPLIR] | [lien] | | | |
+| Roblox Studio fonctionne sur Windows et macOS, mais pas sur Linux. | [Roblox Studio – Configuration](https://create.roblox.com/docs/studio/setup) | Oui | Fidèle | Le passage cité existe : « a free application available on Windows and Mac ». La page ne mentionne pas Linux, mais le centre d'aide de Roblox confirme que Linux n'est pas pris en charge. |
+| Roblox utilise Luau plutôt que C#, Java ou JavaScript. | [Luau – Documentation](https://create.roblox.com/docs/luau) | Oui | Extrapolé | Le passage cité existe mot pour mot. Par contre, la page ne parle ni de C#, ni de Java, ni de JavaScript : cette comparaison vient de l'IA. |
+| Les jeux dépendent de l'écosystème Roblox et ne peuvent pas être exportés en fichier .exe. | [Installer Roblox Studio](https://create.roblox.com/docs/tutorials/curriculums/studio/install-studio) | Oui | Extrapolé | La phrase « Studio comes bundled with the Roblox engine » existe, mais la page ne dit rien sur l'exportation d'un jeu en .exe. |
+| Les jeux sont privés par défaut et doivent respecter certaines exigences pour devenir publics. | [Publication des jeux](https://create.roblox.com/docs/production/publishing/publish-games-and-places) | Oui | Extrapolé | La citation a été raccourcie : la phrase réelle précise que le jeu est aussi accessible aux utilisateurs avec un accès Edit ou Playtest et aux membres du groupe. Les « exigences » ne figurent pas dans ce passage. |
+| Un Script s'exécute sur le serveur, un LocalScript sur le client et un ModuleScript sert à réutiliser du code. | [Data Model](https://create.roblox.com/docs/projects/data-model) | Oui | Fidèle | La page décrit ces trois types de scripts et l'endroit où ils s'exécutent. |
+| Un RemoteEvent communique sans attendre de réponse, une RemoteFunction attend une réponse, et le serveur doit vérifier les actions importantes. | [RemoteEvents et RemoteFunctions](https://create.roblox.com/docs/scripting/events/remote) | Oui | Fidèle | La page explique ces deux types de communication et recommande de traiter le serveur comme la source de vérité. |
 
-Pour vérifier, nous nous sommes appuyés sur ces faits de la documentation officielle :
+**Conclusion de l'audit :** sur les six affirmations vérifiées, trois sont fidèles, trois sont extrapolées et aucune n'est fausse. Les faits principaux sont exacts, mais l'IA ajoute souvent des conclusions qui ne se trouvent pas dans la source citée, par exemple sur les langages C# et Java ou sur l'exportation en .exe, alors que les pages citées n'en parlent pas. Ces affirmations sont probablement vraies, mais elles ne sont pas prouvées par les sources. Au prompt 3, trois passages sur quatre se trouvent bien dans les pages, mais le quatrième a été raccourci, ce qui en change un peu le sens. Il faut donc toujours ouvrir la source avant de réutiliser une affirmation d'un LLM.
 
-- Roblox Studio est offert sur Windows et macOS seulement ([Roblox Studio setup](https://create.roblox.com/docs/studio/setup)).
-- Luau est dérivé de Lua 5.1 et possède un système de types graduel ([Luau](https://create.roblox.com/docs/luau)).
-- Le serveur Roblox est l'autorité finale sur l'état du jeu ([Client-server runtime](https://create.roblox.com/docs/projects/client-server)).
-- Les données reçues du client doivent être validées par le serveur ([Remote events](https://create.roblox.com/docs/scripting/events/remote)).
-
-**Conclusion de l'audit :** [À REMPLIR : combien d'affirmations étaient fidèles, extrapolées ou fausses ? Les passages cités au prompt 3 existaient-ils vraiment ?]
 
 ## Comparaison méthodologique
 
