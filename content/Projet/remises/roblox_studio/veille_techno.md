@@ -5,6 +5,10 @@ weight = 1
 
 ## Introduction
 
+Roblox Studio est une application gratuite qui permet de créer des jeux en 3D pour la plateforme Roblox. Elle fonctionne sous Windows et macOS, et ses scripts sont écrits en Luau, un langage dérivé de Lua 5.1.
+
+Cette page présente notre veille technologique : notre plan de recherche, nos premiers échanges avec deux LLM, la vérification de leurs sources, une comparaison avec une recherche manuelle, puis les sources retenues pour les notes de cours et pour suivre l'évolution de la plateforme.
+
 
 ## Plan de recherche
 
@@ -32,8 +36,8 @@ weight = 1
 
 ### LLM 1
 
-- **Modèle et version :** [À REMPLIR : nom exact affiché dans ChatGPT]
-- **Date :** [À REMPLIR]
+- **Modèle et version :** GPT-6
+- **Date :** 12/1/26
 - **Recherche web activée :** oui
 
 **Prompt 1 :**
@@ -42,7 +46,55 @@ weight = 1
 
 **Réponse :**
 
-[À REMPLIR : coller la réponse complète, avec les liens]
+Résumé – Introduction à Roblox Studio
+1. Roblox Studio
+- Environnement de développement (IDE) permettant de créer des jeux 3D.
+- Permet de construire des environnements, programmer des interactions et créer des interfaces.
+- Explorer : affiche les objets du jeu.
+- Properties : permet de modifier les propriétés des objets.
+- Viewport : affiche le monde 3D.
+2. Luau
+- Langage de programmation utilisé par Roblox.
+- Basé sur Lua 5.1.
+- Permet d'utiliser des variables, fonctions, conditions, boucles et tableaux.
+- Supporte le typage progressif.
+3. Les trois types de scripts
+Type	Utilité
+Script	Exécute le code côté serveur.
+LocalScript	Exécute le code côté client (joueur).
+ModuleScript	Permet de réutiliser et partager du code.
+
+4. Architecture client-serveur
+- Serveur : gère les règles, les points, les achats et les données.
+- Client : gère l'interface, la caméra et les interactions du joueur.
+- RemoteEvent : permet une communication sans réponse attendue.
+- RemoteFunction : permet une communication avec une réponse attendue.
+- Le serveur doit toujours vérifier les actions importantes pour éviter la triche.
+5. Les limites de Roblox
+- Dépendance à la plateforme Roblox.
+- Performance variable selon les appareils.
+- Risques de triche et problèmes de sécurité.
+- Luau possède des différences avec C# et Java.
+- Dépendance aux services et infrastructures de Roblox.
+6. Comparaison avec les connaissances en informatique
+Informatique traditionnelle	Roblox
+Visual Studio	Roblox Studio
+C# / JavaScript	Luau
+Objets et classes	Instances
+Backend Express	Scripts serveur
+Frontend React	Scripts client et GUI
+Modules	ModuleScripts
+Communication API	RemoteEvents
+
+
+Liens et documentation officielle
+1. Roblox Studio – https://create.roblox.com/docs/studio
+2. Luau – https://create.roblox.com/docs/luau
+3. Scripting – https://create.roblox.com/docs/scripting
+4. Client-Server – https://create.roblox.com/docs/projects/client-server
+5. RemoteEvents et RemoteFunctions - https://create.roblox.com/docs/scripting/events/remote
+6. Data Model – https://create.roblox.com/docs/projects/data-model 
+À retenir : Roblox Studio est l'environnement de développement, Luau est le langage de programmation et l'architecture client-serveur permet de gérer les interactions entre les joueurs et le jeu.
 
 **Prompt 2 :**
 
@@ -50,7 +102,20 @@ weight = 1
 
 **Réponse :**
 
-[À REMPLIR : coller la réponse complète]
+Résumé – Les principales limites de Roblox Studio
+1. Systèmes d'exploitation : Roblox Studio fonctionne officiellement sur Windows et macOS, mais ne possède pas de version native officielle pour Linux.
+
+2. Langage : Roblox utilise Luau. Il n'est pas possible d'utiliser directement C#, Java ou JavaScript pour programmer les mécaniques du jeu.
+
+3. Plateforme : Les jeux dépendent de l'écosystème Roblox. Il n'est pas possible d'exporter directement un jeu comme un fichier .exe indépendant.
+
+4. Publication : Roblox impose des règles de contenu, des vérifications et certaines conditions avant de rendre un jeu public.
+Sources
+- Roblox Studio – https://create.roblox.com/docs/studio/setup
+- Luau – https://create.roblox.com/docs/luau
+- Roblox – https://create.roblox.com/docs/studio
+- Publication des jeux - https://create.roblox.com/docs/production/publishing/publish-games-and-places
+Conclusion : Roblox Studio facilite la création de jeux, mais limite la liberté du développeur concernant le langage, les systèmes d'exploitation, la plateforme et la distribution.
 
 **Prompt 3 :**
 
@@ -58,7 +123,20 @@ weight = 1
 
 **Réponse :**
 
-[À REMPLIR : coller la réponse complète]
+Résumé – Limites de Roblox Studio et sources justificatives
+1. Systèmes d'exploitation : Roblox Studio est officiellement disponible sur Windows et macOS, mais pas sur Linux.
+- Source : Roblox Studio – Configuration
+- Passage : « a free application available on Windows and Mac. »
+2. Langage : Roblox utilise Luau, un langage dérivé de Lua 5.1, plutôt que C#, Java ou JavaScript pour ses scripts.
+- Source : Luau – Documentation
+- Passage : « Luau is the scripting language creators use in Roblox Studio. »
+3. Plateforme : Les jeux utilisent le moteur Roblox et dépendent de son écosystème.
+- Source : Installer Roblox Studio
+- Passage : « Studio comes bundled with the Roblox engine. »
+4. Publication : Les jeux sont privés par défaut et doivent respecter certaines exigences pour être accessibles au public.
+- Source : Publication des jeux
+- Passage : « By default, new games are only accessible to you as the creator. »
+Conclusion : Roblox Studio limite la liberté du développeur concernant les systèmes d'exploitation, le langage de programmation, la plateforme et les conditions de publication.
 
 ### LLM 2
 
