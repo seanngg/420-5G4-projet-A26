@@ -140,15 +140,69 @@ Conclusion : Roblox Studio limite la liberté du développeur concernant les sys
 
 ### LLM 2
 
-- **Modèle et version :** [À REMPLIR : Gemini ou Claude, nom exact]
-- **Date :** [À REMPLIR]
+- **Modèle et version :** Claude Opus 5.5 (Anthropic), dans claude.ai
+- **Date :** 1er décembre 2026
 - **Recherche web activée :** oui
 
 **Prompt 1 :** identique à celui du LLM 1.
 
 **Réponse :**
 
-[À REMPLIR : coller la réponse complète d'Arjun]
+Résumé – Roblox Studio pour un étudiant en informatique
+
+**1. Roblox Studio**
+
+- Application gratuite pour créer et publier des jeux 3D sur Roblox.
+- Fonctionne sur Windows 10 et plus et sur macOS 10.14 et plus, avec au moins 3 Go de mémoire vive.
+- Fenêtres principales : la vue 3D, l'Explorer (hiérarchie des objets), Properties (propriétés de l'objet sélectionné), Output (erreurs et `print`) et la Toolbox (ressources de la communauté).
+- Tout le jeu est un arbre d'objets appelé le *data model* : Workspace (monde 3D), ReplicatedStorage (partagé entre le serveur et les clients), ServerScriptService (serveur seulement) et StarterGui (interface du joueur).
+
+**2. Luau**
+
+- Langage de script de Roblox, dérivé de Lua 5.1.
+- Typage graduel : on choisit `--!nocheck`, `--!nonstrict` ou `--!strict` sur la première ligne du script.
+- Open source, sous licence MIT.
+- S'exécute dans un bac à sable : pas d'accès aux fichiers ni aux modules natifs.
+
+**3. Les scripts**
+
+| Type | Utilité |
+|---|---|
+| Script | S'exécute sur le serveur ou sur le client, selon son emplacement et sa propriété RunContext |
+| LocalScript | S'exécute seulement sur le client |
+| ModuleScript | Code réutilisable, chargé par d'autres scripts avec `require()` |
+
+- La documentation récente recommande d'utiliser des Scripts avec un RunContext et déconseille les LocalScripts.
+- La programmation est événementielle : on réagit aux événements (Touched, PlayerAdded, etc.) avec `Connect()`.
+
+**4. Modèle client-serveur**
+
+- Le serveur est l'autorité finale et synchronise les clients grâce à la réplication.
+- Les changements faits par un client ne remontent pas au serveur, sauf la physique des pièces qu'il contrôle.
+- RemoteEvent : message à sens unique. RemoteFunction : appel qui attend une réponse (éviter `InvokeClient`).
+- Les remotes ne sont pas sécurisés par défaut : le serveur doit valider tout ce que le client envoie.
+
+**5. Limites**
+
+- Pas de version officielle pour Linux.
+- Un seul langage possible (Luau), dans un bac à sable.
+- Les jeux tournent sur les serveurs de Roblox, toujours avec la dernière version du moteur.
+- Requêtes HTTP désactivées par défaut et limitées à 500 par minute par serveur.
+- Publication : un jeu est privé par défaut, il faut une vérification de l'âge pour le rendre public aux 16 ans et plus, et une place ne peut pas dépasser 100 Mo.
+
+**Sources**
+
+1. Roblox Studio setup – https://create.roblox.com/docs/studio/setup
+2. Luau – https://create.roblox.com/docs/luau
+3. Luau sandbox – https://luau.org/sandbox
+4. Script types and locations – https://create.roblox.com/docs/scripting/locations
+5. Onboarding for developers – https://create.roblox.com/docs/onboarding/developers
+6. Client-server runtime – https://create.roblox.com/docs/projects/client-server
+7. Remote events and callbacks – https://create.roblox.com/docs/scripting/events/remote
+8. In-game HTTP requests – https://create.roblox.com/docs/cloud-services/http-service
+9. Publish games and places – https://create.roblox.com/docs/production/publishing/publish-games-and-places
+
+À retenir : Roblox Studio est facile à prendre en main, mais l'emplacement des scripts et la validation côté serveur sont les deux concepts les plus importants à maîtriser.
 
 ### Discussion
 
