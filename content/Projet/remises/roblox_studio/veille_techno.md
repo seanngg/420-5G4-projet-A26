@@ -759,7 +759,7 @@ Résumé – Roblox Studio pour un étudiant en informatique
 
 ### Discussion
 
-[À REMPLIR : 3 à 5 phrases. Qu'est-ce qui était clair et utile ? Qu'est-ce qui était vague, faux ou absent ? Pourquoi avons-nous posé les prompts 2 et 3 ?]
+La réponse du LLM 1 était claire et bien organisée : elle présente les fenêtres de base de Studio, les trois types de scripts et la différence entre RemoteEvent et RemoteFunction, et son tableau de comparaison avec des outils connus (Visual Studio, Express, React) aide à faire des liens rapidement. Par contre, la section sur les limites restait vague (« performance variable selon les appareils », « Luau possède des différences avec C# et Java ») et ne donnait aucun exemple concret, comme l'absence de version Linux ou les conditions de publication. Elle présente aussi les LocalScripts comme un type de script de base, alors que la documentation actuelle recommande plutôt des Scripts avec un RunContext, ce que le LLM 2 a mentionné. Nous avons donc posé le prompt 2 pour obtenir des limites précises par catégorie (systèmes d'exploitation, langage, plateforme, publication), puis le prompt 3 pour vérifier si l'IA pouvait appuyer chaque affirmation avec un passage exact de ses sources, ce qui a préparé l'audit des citations.
 
 ## Audit des citations
 
