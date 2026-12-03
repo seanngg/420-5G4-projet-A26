@@ -781,13 +781,13 @@ Pour chaque source citée par le LLM 1, nous avons ouvert le lien et comparé l'
 
 | Critère | LLM 1 | LLM 2 | Recherche manuelle |
 |---|---|---|---|
-| Temps nécessaire | [À REMPLIR] | [À REMPLIR] | [À REMPLIR] |
-| Exactitude | [À REMPLIR] | [À REMPLIR] | [À REMPLIR] |
-| Actualité des informations | [À REMPLIR] | [À REMPLIR] | Dates visibles sur le forum et le dépôt GitHub |
-| Qualité et diversité des sources | [À REMPLIR] | [À REMPLIR] | Documentation officielle, site du langage, dépôt GitHub |
-| Éléments manquants | [À REMPLIR] | [À REMPLIR] | [À REMPLIR] |
+| Temps nécessaire | Environ 60 s | Environ 2 min 30 s, recherche incluse | Environ 30 min |
+| Exactitude | Faits principaux exacts, mais 3 affirmations sur 6 extrapolées (voir l'audit) | Affirmations retrouvées dans les pages citées, sauf l'absence de Linux, qui n'est pas dans la page citée | La plus fiable, puisqu'on lit directement les pages officielles |
+| Actualité des informations | Aucune date dans la réponse; présente encore les LocalScripts comme un type de base | Plus à jour : RunContext, vérification de l'âge pour publier | Dates visibles sur le forum et le dépôt GitHub |
+| Qualité et diversité des sources | 6 liens, tous vers la documentation de Roblox | 9 liens : documentation de Roblox et site de Luau | Documentation officielle, site du langage, dépôt GitHub |
+| Éléments manquants | Événements, bac à sable de Luau, conditions précises de publication | Aucune comparaison avec des outils connus, aucune source indépendante de Roblox | Aucune synthèse : l'information est répartie sur plusieurs pages en anglais |
 
-**Notre constat :** [À REMPLIR : 2 à 3 phrases. Lequel était le plus rapide ? Le plus exact ? Qu'est-ce que chacun a manqué ?]
+**Notre constat :** les deux LLM ont été beaucoup plus rapides que la recherche manuelle et donnaient une bonne vue d'ensemble, mais il fallait vérifier chaque affirmation, puisque le LLM 1 a extrapolé trois affirmations sur six. Le LLM 2 était plus précis et plus à jour, tandis que le LLM 1 était plus facile à lire grâce à ses comparaisons avec des outils connus. La recherche manuelle était la plus lente, mais c'est la seule qui confirme vraiment l'information; c'est donc elle qui servira à bâtir les notes de cours.
 
 ## Source pivot
 
