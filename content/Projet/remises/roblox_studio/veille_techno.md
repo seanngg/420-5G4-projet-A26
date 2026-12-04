@@ -819,16 +819,16 @@ Cette page nuance aussi la réponse du LLM : elle recommande d'éviter les Local
 
 | Source | Type | Dernière publication | Utilité | Biais ou limite |
 |---|---|---|---|---|
-| [Developer Forum, annonces](https://devforum.roblox.com/c/updates/45) | Forum officiel | [À REMPLIR] | Nouveautés et réactions des créateurs | Hébergé par Roblox |
-| [AlvinBlox](https://www.youtube.com/c/alvinblox) | Chaîne YouTube | [À REMPLIR] | Tutoriels pour débuter | Vidéos parfois anciennes |
-| [GnomeCode](https://www.youtube.com/channel/UCqtTgteHiP9WkbvYA_ApjZg) | Chaîne YouTube | [À REMPLIR] | Tutoriels sur des systèmes de jeu précis | Vidéos parfois anciennes |
-| [Gnomeland](https://discord.com/servers/gnomeland-189017950496227328) | Serveur Discord | [À REMPLIR] | Entraide en programmation Luau | Réponses non vérifiées |
+| [Developer Forum, annonces](https://devforum.roblox.com/c/updates/45) | Forum officiel | 2 déc. 2026 | Nouveautés et réactions des créateurs | Hébergé par Roblox |
+| [AlvinBlox](https://www.youtube.com/c/alvinblox) | Chaîne YouTube | 26 nov. 2026 | Tutoriels pour débuter | Vidéos parfois anciennes |
+| [GnomeCode](https://www.youtube.com/channel/UCqtTgteHiP9WkbvYA_ApjZg) | Chaîne YouTube | 8 juil. 2026 | Tutoriels sur des systèmes de jeu précis | Vidéos parfois anciennes |
+| [Gnomeland](https://discord.com/servers/gnomeland-189017950496227328) | Serveur Discord | 23 oct. 2026 | Entraide en programmation Luau | Réponses non vérifiées |
 
 ### État de la communauté
 
 Le dépôt GitHub de Luau comptait environ 6 000 étoiles et 690 forks à la fin novembre 2026. Roblox publie chaque semaine un récapitulatif de ses nouveautés sur le Developer Forum. Celui du 16 au 20 novembre 2026 annonce notamment l'utilisation de WebGPU pour le jeu sur le Web.
 
-[À REMPLIR : 2 à 3 phrases sur la fréquence des publications, le ton des discussions et la présence de contenu en français.]
+Le Developer Forum est la source la plus active : Roblox y publie des annonces presque chaque semaine, avec des notes de version numérotées (la version 749 le 1er décembre 2026). Les chaînes YouTube publient beaucoup moins souvent : AlvinBlox a publié une vidéo le 26 novembre 2026 après une pause depuis janvier, et GnomeCode n'a rien publié depuis juillet. Le ton des annonces du forum est informatif, et toutes les sources communautaires que nous avons choisies sont en anglais.
 
 ## Conclusion
 
