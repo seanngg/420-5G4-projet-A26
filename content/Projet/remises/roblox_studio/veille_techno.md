@@ -832,4 +832,4 @@ Le Developer Forum est la source la plus active : Roblox y publie des annonces p
 
 ## Conclusion
 
-[À REMPLIR : 3 à 4 phrases. Qu'avons-nous appris sur l'utilisation des LLM pour la recherche ? Quelles sources utiliserons-nous pour les notes de cours ?]
+Les LLM sont utiles pour avoir rapidement une vue d'ensemble d'un sujet, mais ils ne remplacent pas la recherche, car plusieurs affirmations étaient extrapolées ou absentes de la page citée. Il faut donc toujours aller lire les sources pour vérifier. Pour les notes de cours, nous allons utiliser surtout la documentation officielle de Roblox et le site de Luau, qui sont les sources les plus fiables sur le fonctionnement de Studio. Nous garderons le Developer Forum pour suivre les nouveautés et les vidéos YouTube pour des exemples, en gardant en tête que leurs dates varient.
