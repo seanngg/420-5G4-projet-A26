@@ -66,7 +66,7 @@ Si une fenêtre est fermée, vous pouvez la rouvrir à partir des menus de Studi
 
 ### L'Explorer et Properties : le duo essentiel
 
-Ces deux fenêtres fonctionne ensemble. Vous sélectionnez un objet dans l'Explorer, puis vous modifiez ses caractéristiques dans Properties.
+Ces deux fenêtres fonctionnent ensemble. Vous sélectionnez un objet dans l'Explorer, puis vous modifiez ses caractéristiques dans Properties.
 
 Par exemple, pour créer un mur rouge :
 
@@ -89,11 +89,11 @@ Studio permet de tester le jeu sans le publier :
 
 ## 3. Le modèle de données
 
-Tout ce qui existe dans un jeu Roblox fait partie d'une seule grande structure : le **modèle de données** (*data model*).
+Tout ce qui existe dans un jeu Roblox fait partie d'une seule grande structure : le **modèle de données** (*data model*). C'est une arborescence d'objets qui décrit tout le jeu : le monde 3D, l'éclairage, les scripts, les joueurs, etc. C'est cette arborescence que vous voyez dans l'Explorer.
 
 ### Les instances
 
-Chque élément de l'aboresence est une **intance**. Toutes les instances héritent de la classe `Instance`, qui leur donne des éléments communs : 
+Chaque élément de l'arborescence est une **instance**. Toutes les instances héritent de la classe `Instance`, qui leur donne des éléments communs : 
 
 - des **propriétés** (par exemple `Name` ou `Parent`) ;
 - des **méthodes** (par exemple `Destroy()` ou `FindFirstChild()`) ;
@@ -128,7 +128,7 @@ Pendant une partie, le contenu de `StarterPack` et de `StarterGui` est copié po
 
 ### Accéder aux objets en code
 
-Dans un script, on parcourt l'arborescence comme des objets imbriqués :
+Dans un script, on parcourt l'arborescence comme des objets imbriqués : 
 
 ```lua
 local arene = workspace.Arene
@@ -140,3 +140,108 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 `game` représente la racine du modèle de données. `GetService()` est la façon recommandée d'accéder à un service.
 
 > 💡 Dans l'atelier, vous placerez l'arène dans un `Folder` du `Workspace` (exercice 1), l'arme dans `StarterPack` (exercice 2) et l'ennemi sous forme de `Model` (exercice 3).
+
+## 4. Le langage Luau
+
+**Luau** est le langage de script de Roblox. Il est dérivé de **Lua 5.1**, un langage souvent utilisé dans les jeux vidéo. Roblox l'a enrichi avec de meilleures performances, un système de types optionnel, l'interpolation de chaînes et une syntaxe de boucle simplifiée. Luau est open source.
+
+### Variables et commentaires
+
+```lua
+-- Ceci est un commentaire
+local nom = "Alex" -- chaîne de caractères
+local vie = 100 -- nombre
+local enVie = true -- booléen
+local arme = nil -- absence de valeur
+```
+
+Le mot-clé `local` limite la variable à son bloc. Il est presque toujours préférable de déclarer les variables avec `local`.
+
+### Conditions
+
+```lua
+if vie <= 0 then
+    print("Le joueur est mort")
+elseif vie < 30 then
+    print("Vie faible")
+else 
+    print("Tout va bien")
+end
+```
+
+Un bloc commence par `then` et se termine par `end`. L'opérateur « différent de » s'écrit `~=`, et non `!=`.
+
+### Fonctions
+
+```lua
+local function infligerDegats(vieActuelle, degats)
+    return vieActuelle - degats
+end
+
+vie = infligerDegats(vie, 25)
+print("Vie restante : " .. vie)
+```
+
+L'opérateur `..` sert à concaténer des chaînes.
+
+### Les tables
+
+En Luau, la **table** est la seule structure de données. Elle sert à la fois de tableau et de dictionnaire.
+
+```lua
+-- Tableau
+local armes = {"Pistolet", "Fusil", "Épée"}
+print(armes[1])   -- affiche "Pistolet"
+
+-- Dictionnaire
+local ennemi = {
+    nom = "Zombie",
+    vie = 100,
+    vitesse = 16,
+}
+print(ennemi.nom)
+```
+
+> [!warning] Attention
+> Les tableaux commencent à l'indice **1**, et non à 0 comme en C# ou en JavaScript.
+
+### Boucles
+
+```lua
+for i = 1, 3 do
+    print("Vague " .. i)
+end
+
+for index, arme in armes do
+    print(index, arme)
+end
+
+```
+
+La deuxième boucle parcourt directement une table. C'est une simplification propre à Luau.
+
+### Typage graduel
+
+Par défaut, Luau est dynamiquement typé. On peut toutefois ajouter des types et activer une vérification plus stricte avec une directive en haut du script : 
+
+```lua
+--!strict
+local vie: number = 100
+local nom: string = "Alex"
+```
+
+L'éditeur peut alors détecter certaines erreurs avant l'exécution, comme en TypeScript.
+
+### Comparaison avec C#
+
+| Concept | C# | Luau |
+|---|---|---|
+| Variable | `int vie = 100;` | `local vie = 100` |
+| Condition | `if (vie > 0) { }` | `if vie > 0 then ... end` |
+| Différent de | `!=` | `~=` |
+| Fonction | `int Calculer() { }` | `local function calculer() ... end` |
+| Concaténation | `"a" + "b"` | `"a" .. "b"` |
+| Tableau | `string[] armes` | `local armes = {}` |
+| Affichage | `Console.WriteLine()` | `print()` |
+
+> 💡 Tous les scripts de l'atelier sont écrits en Luau. Gardez ce tableau sous la main pendant les exercices.
