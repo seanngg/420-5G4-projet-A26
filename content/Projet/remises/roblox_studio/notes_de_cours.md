@@ -304,3 +304,82 @@ print("Dégâts de l'arme : " .. Config.DEGATS_ARME)
 Ainsi, pour changer les dégâts de l'arme, on modifie une seule valeur au lieu de chercher dans tous les scripts.
 
 > 💡 Dans l'exercice 4 de l'atelier, ... 
+
+
+## 6. Les événements
+
+Un jeu Roblox ne s'exécute pas de haut en bas comme un programme console. Il **attend que des choses se produisent** : un joueur se connecte, un objet est touché, un personnage meurt. C'est la **programmation événementielle**, comme les événements `click` en JavaScript.
+
+### Se connecter à un événement
+
+Chaque instance possède des événements. Pour réagir à un événement, on lui connecte une fonction avec `:Connect()`. Cette fonction sera appelée chaque fois que l'événement se produit.
+
+```lua
+local Players = game:GetService("Players")
+
+local function quandJoueurArrive(joueur)
+    print(joueur.Name .. " a rejoint la partie")
+end
+
+Players.PlayerAdded:Connect(quandJoueurArrive)
+```
+
+Ici, `PlayerAdded` se déclenche chaque fois qu'un joueur se connecte, et Roblox passe le joueur en paramètre à la fonction.
+
+### Les événements les plus utilisés
+
+| Événement | Objet | Se déclenche quand… | Paramètre reçu |
+|---|---|---|---|
+| `Touched` | `Part` | Une autre pièce la touche | La pièce qui touche |
+| `PlayerAdded` | `Players` | Un joueur se connecte | Le joueur |
+| `PlayerRemoving` | `Players` | Un joueur quitte | Le joueur |
+| `Died` | `Humanoid` | Un personnage meurt | Aucun |
+| `HealthChanged` | `Humanoid` | La vie d'un personnage change | La nouvelle valeur |
+
+### Exemple : un bloc qui inflige des dégâts
+
+`Touched` reçoit la pièce qui a touché le bloc. Si cette pièce fait partie d'un personnage, son parent contient un `Humanoid`.
+
+```lua
+local piege = workspace.Piege
+
+piege.Touched:Connect(function(autrePiece)
+    local humanoid = autrePiece.Parent:FindFirstChild("Humanoid")
+    if humanoid then
+        humanoid.Health = humanoid.Health - 10
+    end
+end)
+```
+
+On peut aussi écrire la fonction directement dans `:Connect()`, comme ici. C'est une fonction anonyme, comme une fonction fléchée en JavaScript.
+
+### Le piège : l'événement qui se répète
+
+`Touched` peut se déclencher **plusieurs fois par seconde** tant que le joueur reste en contact. Le bloc ci-dessus tuerait donc le joueur presque instantanément. La solution est un **délai de récupération** (*debounce*) :
+
+```lua
+local enAttente = false
+
+piege.Touched:Connect(function(autrePiece)
+    if enAttente then return end
+
+    local humanoid = autrePiece.Parent:FindFirstChild("Humanoid")
+    if humanoid then
+        enAttente = true
+        humanoid.Health = humanoid.Health - 10
+        task.wait(1)   -- attend une seconde
+        enAttente = false
+    end
+end)
+```
+
+### Arrêter d'écouter
+
+`:Connect()` retourne une connexion. On peut l'arrêter avec `:Disconnect()` quand on n'en a plus besoin, par exemple quand un ennemi meurt.
+
+```lua
+local connexion = piege.Touched:Connect(maFonction)
+connexion:Disconnect()
+```
+
+> 💡 Dans l'exercice 5...
