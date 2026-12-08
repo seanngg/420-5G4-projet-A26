@@ -86,3 +86,57 @@ Studio permet de tester le jeu sans le publier :
 > Les modifications faites pendant un test sont perdues quand vous l'arrêtez. Arrêtez toujours le test avant de modifier votre jeu.
 
 > 💡 Dans l'exercice 1 de l'atelier, vous utiliserez l'Explorer et Properties pour construire l'arène.
+
+## 3. Le modèle de données
+
+Tout ce qui existe dans un jeu Roblox fait partie d'une seule grande structure : le **modèle de données** (*data model*).
+
+### Les instances
+
+Chque élément de l'aboresence est une **intance**. Toutes les instances héritent de la classe `Instance`, qui leur donne des éléments communs : 
+
+- des **propriétés** (par exemple `Name` ou `Parent`) ;
+- des **méthodes** (par exemple `Destroy()` ou `FindFirstChild()`) ;
+- des **événements**, auxquels un script peut réagir (section 6).
+
+Chaque type d'objet ajoute ensuite ses propres caractéristiques. C'est le même principe que l'héritage en programmation orientée objet.
+
+### Les blocs de construction 3D
+
+| Objet | Description |
+|---|---|
+| `Part` | Une pièce de base : bloc, sphère, cylindre, coin ou coin incliné |
+| `MeshPart` | Un modèle 3D importé d'un logiciel comme Blender |
+| `Model` | Un groupe d'objets qui forment un tout, comme une chaise ou un personnage |
+| `Folder` | Un dossier qui sert seulement à organiser, sans comportement |
+
+### Les services : où placer chaque objet
+
+Les objets de premier niveau de l'arborescence sont des **services**. Roblox s'attend à trouver certains objets dans certains services, car chaque service a un comportement précis.
+
+| Service | Rôle |
+|---|---|
+| `Workspace` | Contient tout ce qui est affiché dans le monde 3D |
+| `ReplicatedStorage` | Contient ce qui doit être partagé entre le serveur et les joueurs |
+| `ServerScriptService` | Contient les scripts qui s'exécutent seulement sur le serveur |
+| `StarterPack` | Contient les outils donnés à chaque joueur, comme une arme |
+| `StarterGui` | Contient l'interface graphique de chaque joueur |
+| `Players` | Contient un objet pour chaque joueur connecté |
+
+
+Pendant une partie, le contenu de `StarterPack` et de `StarterGui` est copié pour chaque joueur qui se connecte.
+
+### Accéder aux objets en code
+
+Dans un script, on parcourt l'arborescence comme des objets imbriqués :
+
+```lua
+local arene = workspace.Arene
+local mur = arene:FindFirstChild("Mur")
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+```
+
+`game` représente la racine du modèle de données. `GetService()` est la façon recommandée d'accéder à un service.
+
+> 💡 Dans l'atelier, vous placerez l'arène dans un `Folder` du `Workspace` (exercice 1), l'arme dans `StarterPack` (exercice 2) et l'ennemi sous forme de `Model` (exercice 3).
