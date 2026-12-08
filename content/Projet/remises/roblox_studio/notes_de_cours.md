@@ -155,7 +155,7 @@ local enVie = true -- booléen
 local arme = nil -- absence de valeur
 ```
 
-Le mot-clé `local` limite la variable à son bloc. Il est presque toujours préférable de déclarer les variables avec `local`.
+Le mot clé `local` limite la variable à son blox. Il est presque toujours préférable de déclarer les variables avec `local`.
 
 ### Conditions
 
@@ -179,7 +179,7 @@ local function infligerDegats(vieActuelle, degats)
 end
 
 vie = infligerDegats(vie, 25)
-print("Vie restante : " .. vie)
+print("Vie restance : " .. vie)
 ```
 
 L'opérateur `..` sert à concaténer des chaînes.
@@ -193,7 +193,7 @@ En Luau, la **table** est la seule structure de données. Elle sert à la fois d
 local armes = {"Pistolet", "Fusil", "Épée"}
 print(armes[1])   -- affiche "Pistolet"
 
--- Dictionnaire
+--Dictionnaire
 local ennemi = {
     nom = "Zombie",
     vie = 100,
@@ -218,7 +218,7 @@ end
 
 ```
 
-La deuxième boucle parcourt directement une table. C'est une simplification propre à Luau.
+La deuxièeme boucle parcourt directement une table. C'est une simplification propre à Luau.
 
 ### Typage graduel
 
@@ -230,7 +230,7 @@ local vie: number = 100
 local nom: string = "Alex"
 ```
 
-L'éditeur peut alors détecter certaines erreurs avant l'exécution, comme en TypeScript.
+L'éditeur peut alors détecter certaines erreurs avant l'exécution, comme un TypeScript.
 
 ### Comparaison avec C#
 
@@ -245,3 +245,62 @@ L'éditeur peut alors détecter certaines erreurs avant l'exécution, comme en T
 | Affichage | `Console.WriteLine()` | `print()` |
 
 > 💡 Tous les scripts de l'atelier sont écrits en Luau. Gardez ce tableau sous la main pendant les exercices.
+
+## 5. Les scripts
+
+Un **script** est un objet du modèle de données qui contient du code Luau. Contrairement à un projet classique, il n'y a pas de fichiers de code séparés : chaque script est une instance placée quelque part dans l'Explorer. **L'endroit où il est placé** détermine souvent où il s'exécute.
+
+### Les trois types de scripts
+
+| Type | Où il s'exécute | Usage typique |
+|---|---|---|
+| `Script` | Sur le serveur (ou sur le client, selon sa propriété `RunContext`) | Règles du jeu, dégâts, ennemis |
+| `LocalScript` | Seulement sur le client | Interface, caméra, entrées du clavier |
+| `ModuleScript` | Là où il est chargé | Code réutilisable, partagé entre plusieurs scripts |
+
+### Script et RunContext
+
+Un `Script` possède une propriété `RunContext` qui indique où il s'exécute :
+
+- **Legacy** : comportement d'origine. Le script s'exécute sur le serveur, mais seulement s'il est placé dans certains conteneurs, comme `ServerScriptService` ou `Workspace`.
+- **Server** : le script s'exécute sur le serveur.
+- **Client** : le script s'exécute sur le client de chaque joueur.
+
+La documentation récente de Roblox recommande d'utiliser des `Script` avec un `RunContext` explicite plutôt que des `LocalScript`. Vous verrez quand même beaucoup de `LocalScript` dans les tutoriels et les modèles existants.
+
+### Où placer ses scripts
+
+| Conteneur | Ce qu'on y place |
+|---|---|
+| `ServerScriptService` | Les scripts du serveur, invisibles pour les joueurs |
+| `StarterPlayerScripts` | Les scripts du client, copiés pour chaque joueur |
+| `ReplicatedStorage` | Les `ModuleScript` partagés entre le serveur et les clients |
+
+> [!warning] Attention
+> Un script placé au mauvais endroit peut simplement ne jamais s'exécuter, sans afficher d'erreur. Si rien ne se passe, vérifiez d'abord son emplacement et son `RunContext`.
+
+### Les ModuleScript
+
+Un `ModuleScript` ne s'exécute pas seul. Il retourne une valeur, généralement une table, qu'un autre script charge avec `require()`. C'est l'équivalent d'un module en JavaScript. 
+
+```lua
+-- ModuleScript nommé « Config », dans ReplicatedStorage
+local Config = {}
+
+Config.DEGATS_ARME = 25
+Config.VIE_ENNEMI = 100
+
+return Config
+```
+
+```lua
+-- Script dans ServerScriptService
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Config)
+
+print("Dégâts de l'arme : " .. Config.DEGATS_ARME)
+```
+
+Ainsi, pour changer les dégâts de l'arme, on modifie une seule valeur au lieu de chercher dans tous les scripts.
+
+> 💡 Dans l'exercice 4 de l'atelier, ... 
