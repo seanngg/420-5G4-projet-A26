@@ -45,3 +45,44 @@ Il n'existe pas de version officielle pour Linux. C'est pourquoi l'atelier ne pe
 Un jeu Roblox est **multijoueur dès le départ**. Il fonctionne selon un modèle client-serveur : le jeu tourne sur un serveur de Roblox, et chaque joueur s'y connecte avec son propre appareil. Ce modèle influence la façon de programmer, comme nous le verrons à la section 8.
 
 > 💡 Vous installerez Roblox Studio et créerez votre premier projet au début de l'atelier.
+
+## 2. L'interface de Studio
+
+Quand vous ouvrez un projet dans Roblox Studio, l'écran est divisé en plusieurs fenêtres. Chacune a un rôle précis, un peu comme les panneaux d'un IDE comme Visual Studio.
+
+### Les fenêtres principales
+
+| Fenêtre | Rôle | Comparaison |
+|---|---|---|
+| **Viewport** (vue 3D) | Affiche le monde du jeu. On y place, déplace et redimensionne les objets. | La zone d'aperçu d'un éditeur visuel |
+| **Explorer** | Affiche tous les objets du jeu sous forme d'arborescence. | L'explorateur de fichiers d'un IDE |
+| **Properties** | Affiche et modifie les propriétés de l'objet sélectionné (taille, couleur, position, etc.). | L'inspecteur de propriétés |
+| **Toolbox** | Donne accès aux modèles, images et sons du Creator Store. | Un gestionnaire de paquets, comme npm |
+| **Output** | Affiche les messages des scripts (`print`) et les erreurs. | La console |
+| **Éditeur de script** | S'ouvre quand on double-clique sur un script. Offre la coloration syntaxique et l'autocomplétion. | L'éditeur de code |
+
+
+Si une fenêtre est fermée, vous pouvez la rouvrir à partir des menus de Studio. L'emplacement exact des menus peut varier selon la version.
+
+### L'Explorer et Properties : le duo essentiel
+
+Ces deux fenêtres fonctionne ensemble. Vous sélectionnez un objet dans l'Explorer, puis vous modifiez ses caractéristiques dans Properties.
+
+Par exemple, pour créer un mur rouge :
+
+1. Ajoutez une **Part** dans le Workspace.
+2. Sélectionnez-la dans l'Explorer.
+3. Dans Properties, changez sa propriété `Size` pour l'agrandir, sa propriété `Color` pour la rendre rouge, puis cochez `Anchored` pour qu'elle ne tombe pas.
+
+### Tester le jeu
+
+Studio permet de tester le jeu sans le publier : 
+
+- **Play** : lance le jeu avec votre personnage, comme un vrai joueur.
+- **Run** : lance la simulation sans personnage, pratique pour observer le comportement des objets.
+- **Stop** : arrête le test et revient à l'éditeur.
+
+> [!warning] Attention
+> Les modifications faites pendant un test sont perdues quand vous l'arrêtez. Arrêtez toujours le test avant de modifier votre jeu.
+
+> 💡 Dans l'exercice 1 de l'atelier, vous utiliserez l'Explorer et Properties pour construire l'arène.
