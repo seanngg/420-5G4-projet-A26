@@ -383,3 +383,75 @@ connexion:Disconnect()
 ```
 
 > 💡 Dans l'exercice 5...
+
+## 7. Positions, vecteurs et Humanoid
+
+Pour programmer un ennemi, il faut savoir où il se trouve, où se trouve le joueur et dans quelle direction l'ennemi regarde. Roblox représente tout cela avec des **vecteurs**.
+
+### Vector3 : une position ou une direction
+
+Un `Vector3` contient trois nombres : `X`, `Y` (la hauteur) et `Z`. L'unité de distance de Roblox est le **stud**. La propriété `Position` d'une pièce est un `Vector3`.
+
+```lua
+local a = Vector3.new(0, 0, 0)
+local b = Vector3.new(3, 0, 4)
+
+local versB = b - a       -- direction de a vers b : (3, 0, 4)
+print(versB.Magnitude)    -- 5 : la distance entre a et b
+print(versB.Unit)         -- (0.6, 0, 0.8) : même direction, longueur 1
+```
+
+| Opération | Résultat | Usage |
+|---|---|---|
+| `b - a` | Le vecteur qui va de `a` vers `b` | Direction vers le joueur |
+| `.Magnitude` | La longueur du vecteur | Distance entre deux objets |
+| `.Unit` | Le même vecteur, de longueur 1 | Comparer des directions |
+
+> [!warning] Attention
+> L'ordre compte : `b - a` va **de a vers b**. Pour la direction de l'ennemi vers le joueur, on calcule `positionJoueur - positionEnnemi`.
+
+### CFrame : position et orientation
+
+Un `CFrame` (*coordinate frame*) contient une position **et** une orientation. La propriété `CFrame` d'une pièce indique où elle est et comment elle est tournée. `CFrame.LookVector` est un vecteur de longueur 1 qui pointe **devant** la pièce : c'est le regard de l'ennemi.
+
+### Le produit scalaire : devant ou derrière?
+
+Le **produit scalaire** (`:Dot()`) de deux vecteurs de longueur 1 donne le **cosinus** de l'angle entre eux :
+
+| Valeur | Signification |
+|---|---|
+| `1` | Même direction : le joueur est droit devant |
+| `0` | Perpendiculaire : le joueur est sur le côté |
+| `-1` | Directions opposées : le joueur est derrière |
+
+```lua
+local versJoueur = (positionJoueur - racine.Position).Unit
+local alignement = racine.CFrame.LookVector:Dot(versJoueur)
+
+if alignement > 0 then
+	print("Le joueur est devant l'ennemi")
+end
+```
+
+En comparant cette valeur au cosinus d'un angle, on obtient un **champ de vision** en forme de cône.
+
+### Le Humanoid
+
+Un personnage Roblox est un `Model` qui contient un objet `Humanoid`. C'est lui qui gère la vie et le déplacement :
+
+| Membre | Rôle |
+|---|---|
+| `Health` / `MaxHealth` | Points de vie actuels et maximum |
+| `WalkSpeed` | Vitesse de marche, en studs par seconde |
+| `MoveTo(position)` | Fait marcher le personnage vers une position |
+| `TakeDamage(montant)` | Retire des points de vie |
+| `Died` | Événement déclenché à la mort (section 6) |
+
+Pour savoir si une pièce touchée appartient à un personnage, on cherche un `Humanoid` dans son parent : `piece.Parent:FindFirstChildOfClass("Humanoid")`.
+
+### Des outils intégrés pour l'IA
+
+Roblox fournit des services qui évitent de tout programmer soi-même :
+
+- **Le raycasting** : `workspace:Raycast(origine, direction, parametres)` lance un rayon invisible et retourne la première pièce touchée, ou `nil`. On s'en sert pour vérifier qu'aucun mur ne sépare l'ennemi du joueur.
+- **Le PathfindingService** : il calcule un chemin qui contourne les obstacles et le retourne sous forme de points de passage (*waypoints*) que le personnage suit un à un.
