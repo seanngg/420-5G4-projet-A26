@@ -29,6 +29,9 @@ Le gabarit de Roblox fournit les armes, l'arène et la caméra. L'atelier fourni
 | 4 | Voir et entendre | 20 min |
 | 5 | Poursuivre en contournant les obstacles | 20 min |
 | 6 | Attaquer | 10 min |
+| 7 | Patrouiller et chercher | 25 min |
+| 8 | Réapparaître | 10 min |
+| 9 | Menu de difficulté (client-serveur) | 25 min |
 
 ---
 
@@ -261,7 +264,7 @@ On divise l'angle par 2 parce que le champ s'ouvre de chaque côté du regard. O
 
 ### Exercice 5.1 – Les états (code fourni)
 
-Ajoutez ce code au-dessus de la boucle `while`. Il affiche l'état au-dessus de la tête de l'ennemi : rien en patrouille, `?` en recherche, `!` en poursuite, `!!` en attaque.
+Ajoutez au-dessus de la boucle. Ce code affiche l'état au-dessus de la tête de l'ennemi : rien en patrouille, `?` en recherche, `!` en poursuite, `!!` en attaque.
 
 ```lua
 racine:SetNetworkOwner(nil) -- le serveur garde le contrôle de la physique de l'ennemi
@@ -366,8 +369,6 @@ Recalculer 10 fois par seconde convient pour quelques ennemis. Pour une destinat
 
 L'ennemi frappe s'il est à `PORTEE_ATTAQUE` ou moins, mais pas plus d'une fois par `delaiAttaque`. Pas de `task.wait(1)` : l'IA serait gelée. On mémorise plutôt le moment du dernier coup avec `time()` (secondes depuis le début de la partie).
 
-Ajoutez ce code au-dessus de la boucle et complétez :
-
 ```lua
 local dernierCoup = 0
 
@@ -403,148 +404,106 @@ end
 C'est le serveur qui retire la vie : un script du joueur pourrait être modifié par un tricheur pour ne jamais en perdre.
 {{% /expand %}}
 
-### Le script complet à la fin de la partie 6
+---
 
-Votre ennemi voit, entend, poursuit en contournant les obstacles et attaque. Si votre script ne fonctionne pas, comparez-le avec celui-ci : l'**ordre** des déclarations compte, car une fonction peut seulement utiliser ce qui est déclaré **au-dessus** d'elle.
+## Partie 7 – Patrouiller et chercher
 
-{{% expand title="Script IA complet (fin de la partie 6)" %}}
+Notre ennemi reste planté sur place quand il ne voit personne, et il oublie le joueur dès qu'il le perd de vue. On lui donne une **ronde** et une **mémoire**.
+
+### Exercice 7.1 – Mémoire, ronde et recherche
+
+Ajoutez les quatre variables **juste sous** `local dernierCoup = 0`, et les trois fonctions **sous** `attaquer`. Complétez ensuite `patrouiller` et `rechercher`.
+
+> [!warning]
+> Une variable `local` doit être déclarée **avant** les fonctions qui l'utilisent. Sinon, la fonction modifie une variable **globale** du même nom, sans aucune erreur.
+
 ```lua
--- IA de l'ennemi (fin de la partie 6)
--- Script (serveur) placé directement dans le modèle « Ennemi »
+local dernierePosition = nil -- dernier endroit où l'ennemi a perçu un joueur
+local finRecherche = nil -- moment où il abandonnera la recherche
+local prochaineFouille = 0
+local indexPatrouille = 1
 
-local Players = game:GetService("Players")
-local PathfindingService = game:GetService("PathfindingService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage") -- servira à la partie 9
-local ServerScriptService = game:GetService("ServerScriptService") -- servira à la partie 7
-
-local ennemi = script.Parent
-local humanoid = ennemi:WaitForChild("Humanoid")
-local racine = ennemi:WaitForChild("HumanoidRootPart")
-local dossierPatrouille = workspace:WaitForChild("Patrouille") -- servira à la partie 7
-
--- Réglages qui dépendront de la difficulté (partie 9)
-local REGLAGES = { vitesse = 14, degats = 10, delaiAttaque = 1, porteeVision = 80, angleVision = 120 }
-
-local PORTEE_OUIE = 12 -- entend un joueur à moins de 12 studs, même dans son dos
-local PORTEE_ATTAQUE = 5
-local DUREE_RECHERCHE = 8 -- secondes avant d'abandonner une recherche (partie 7)
-local INTERVALLE = 0.1 -- secondes entre deux décisions
-
--- Partie 4 : les sens
-local parametresRayon = RaycastParams.new()
-parametresRayon.FilterType = Enum.RaycastFilterType.Exclude
-parametresRayon.FilterDescendantsInstances = { ennemi } -- le rayon ignore l'ennemi
-
-local function aLigneDeVue(personnage)
-	local origine = racine.Position
-	local direction = personnage.HumanoidRootPart.Position - origine
-	local resultat = workspace:Raycast(origine, direction, parametresRayon)
-	return resultat ~= nil and resultat.Instance:IsDescendantOf(personnage)
+local function distanceAuSol(position) -- distance horizontale
+	local ecart = position - racine.Position
+	return Vector3.new(ecart.X, 0, ecart.Z).Magnitude
 end
 
-local function estDansChampDeVision(position, angle)
-	local versCible = (position - racine.Position).Unit
-	return racine.CFrame.LookVector:Dot(versCible) >= math.cos(math.rad(angle / 2))
+local function patrouiller()
+	local points = dossierPatrouille:GetChildren()
+	if #points == 0 then return end
+	table.sort(points, function(a, b) return a.Name < b.Name end)
+	if indexPatrouille > #points then indexPatrouille = 1 end
+	local point = points[indexPatrouille]
+	-- À COMPLÉTER : à moins de 4 studs du point, visez le suivant; sinon, suivreChemin.
 end
 
--- Partie 3 : retourne le personnage vivant le plus proche que l'ennemi perçoit (ou nil), et sa distance
-local function percevoir(reglages)
-	local cible = nil
-	local distanceMin = math.huge
-	for _, joueur in Players:GetPlayers() do
-		local personnage = joueur.Character
-		if personnage then
-			local hum = personnage:FindFirstChildOfClass("Humanoid")
-			local hrp = personnage:FindFirstChild("HumanoidRootPart")
-			if hum and hrp and hum.Health > 0 then
-				local distance = (hrp.Position - racine.Position).Magnitude
-				local entend = distance <= PORTEE_OUIE
-				local voit = distance <= reglages.porteeVision
-					and estDansChampDeVision(hrp.Position, reglages.angleVision)
-					and aLigneDeVue(personnage)
-				if (voit or entend) and distance < distanceMin then
-					distanceMin = distance
-					cible = personnage
-				end
-			end
-		end
+local function rechercher()
+	if finRecherche == nil then
+		finRecherche = time() + DUREE_RECHERCHE
 	end
-	return cible, distanceMin
+	-- À COMPLÉTER :
+	-- 1. Temps écoulé : oubliez le joueur (dernierePosition et finRecherche à nil).
+	-- 2. Sinon, à plus de 4 studs de dernierePosition : suivreChemin vers elle.
+	-- 3. Sinon, une fois par seconde, MoveTo vers un endroit au hasard autour
+	--    (math.random(-8, 8) en X et en Z).
 end
+```
 
--- Partie 5 : les états et l'indicateur au-dessus de la tête
-racine:SetNetworkOwner(nil) -- le serveur garde le contrôle de la physique de l'ennemi
+### Exercice 7.2 – La nouvelle boucle
 
-local etat = nil
-local indicateur = Instance.new("BillboardGui")
-indicateur.Size = UDim2.fromOffset(60, 60)
-indicateur.StudsOffset = Vector3.new(0, 2.5, 0)
-indicateur.AlwaysOnTop = true
-indicateur.Parent = ennemi:WaitForChild("Head")
-local symbole = Instance.new("TextLabel")
-symbole.Size = UDim2.fromScale(1, 1)
-symbole.BackgroundTransparency = 1
-symbole.Font = Enum.Font.GothamBlack
-symbole.TextScaled = true
-symbole.TextStrokeTransparency = 0
-symbole.Text = ""
-symbole.Parent = indicateur
+- Si l'ennemi perçoit un joueur : il mémorise sa position (`dernierePosition`) et remet `finRecherche` à `nil`, puis attaque ou poursuit.
+- Sinon, s'il a une `dernierePosition` : état `Recherche`, `rechercher()`.
+- Sinon : état `Patrouille`, `patrouiller()`.
+- Dans `attaquer`, si le coup élimine le joueur, remettez `dernierePosition` à `nil`.
 
-local SYMBOLES = {
-	Patrouille = { texte = "", couleur = Color3.new(1, 1, 1) },
-	Recherche = { texte = "?", couleur = Color3.fromRGB(255, 200, 0) },
-	Poursuite = { texte = "!", couleur = Color3.fromRGB(255, 60, 60) },
-	Attaque = { texte = "!!", couleur = Color3.fromRGB(255, 60, 60) },
-}
+Enfin, ajoutez ce code (fourni) au-dessus de la boucle. L'arme déclenche l'événement `Tagged` à chaque tir réussi : l'ennemi sait alors d'où vient le tir.
 
-local function changerEtat(nouvelEtat)
-	if nouvelEtat ~= etat then
-		etat = nouvelEtat
-		ennemi:SetAttribute("Etat", etat)
-		symbole.Text = SYMBOLES[etat].texte
-		symbole.TextColor3 = SYMBOLES[etat].couleur
-		print("Ennemi :", etat)
+```lua
+local evenementTouche = ServerScriptService:WaitForChild("Blaster"):WaitForChild("Events"):WaitForChild("Tagged")
+evenementTouche.Event:Connect(function(joueur, humanoidTouche)
+	local hrp = joueur.Character and joueur.Character:FindFirstChild("HumanoidRootPart")
+	if humanoidTouche == humanoid and hrp then
+		dernierePosition = hrp.Position
+		finRecherche = nil
+	end
+end)
+```
+
+**Vérification :** l'ennemi fait le tour des points jaunes. Montrez-vous (`!`), puis cachez-vous : `?`, il va voir où il vous a vu, fouille autour et retourne patrouiller après 8 s. Tirez-lui dans le dos de loin : il se retourne et vient vers vous.
+
+{{% expand title="Corrigé 7" %}}
+```lua
+	-- fin de patrouiller()
+	if distanceAuSol(point.Position) < 4 then
+		indexPatrouille += 1
+	else
+		suivreChemin(point.Position)
+	end
+
+local function rechercher()
+	if finRecherche == nil then
+		finRecherche = time() + DUREE_RECHERCHE
+	end
+	if time() > finRecherche then
+		dernierePosition = nil
+		finRecherche = nil
+	elseif distanceAuSol(dernierePosition) > 4 then
+		suivreChemin(dernierePosition)
+	elseif time() >= prochaineFouille then
+		prochaineFouille = time() + 1
+		humanoid:MoveTo(dernierePosition + Vector3.new(math.random(-8, 8), 0, math.random(-8, 8)))
 	end
 end
-
--- Partie 5 : le pathfinding
-local chemin = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
-
-local function suivreChemin(destination)
-	local ok = pcall(function()
-		chemin:ComputeAsync(racine.Position, destination)
-	end)
-	if not ok or chemin.Status ~= Enum.PathStatus.Success then
-		humanoid:MoveTo(destination) -- plan B : ligne droite
-		return
-	end
-	local prochain = chemin:GetWaypoints()[2]
-	if prochain then
-		if prochain.Action == Enum.PathWaypointAction.Jump then
-			humanoid.Jump = true
-		end
-		humanoid:MoveTo(prochain.Position)
-	end
-end
-
--- Partie 6 : l'attaque
-local dernierCoup = 0
-
-local function attaquer(personnage, reglages)
-	local maintenant = time()
-	if maintenant - dernierCoup >= reglages.delaiAttaque then
-		dernierCoup = maintenant
-		personnage.Humanoid:TakeDamage(reglages.degats)
-	end
-end
-
--- La boucle : percevoir, décider, agir
+```
+```lua
 while humanoid.Health > 0 do
 	local reglages = REGLAGES
 	humanoid.WalkSpeed = reglages.vitesse
 	local cible, distance = percevoir(reglages)
 
 	if cible then
+		dernierePosition = cible.HumanoidRootPart.Position
+		finRecherche = nil
 		if distance <= PORTEE_ATTAQUE then
 			changerEtat("Attaque")
 			humanoid:MoveTo(cible.HumanoidRootPart.Position)
@@ -557,13 +516,200 @@ while humanoid.Health > 0 do
 				suivreChemin(cible.HumanoidRootPart.Position)
 			end
 		end
+	elseif dernierePosition then
+		changerEtat("Recherche")
+		rechercher()
 	else
 		changerEtat("Patrouille")
-		humanoid:MoveTo(racine.Position) -- reste sur place (la ronde arrive à la partie 7)
+		patrouiller()
 	end
 	task.wait(INTERVALLE)
 end
 ```
+Dans `attaquer`, après `TakeDamage` : `if personnage.Humanoid.Health <= 0 then dernierePosition = nil end`.
+
+On trie les points parce que `GetChildren()` ne garantit pas l'ordre. Remarquez que chaque état a sa fonction : la boucle ne fait que **choisir** l'état, ce qui rend la machine facile à faire grandir.
 {{% /expand %}}
 
 ---
+
+## Partie 8 – Réapparaître
+
+1. Glissez `Ennemi` dans **`ServerStorage`** (laissez `Patrouille` dans le `Workspace`).
+2. Dans `ServerScriptService`, créez un **Script** `Reapparition` qui clone le modèle dans le `Workspace` et, quand son `Humanoid` meurt (`Died`), attend 3 s, détruit la copie et en fait apparaître une nouvelle.
+
+**Question :** pourquoi le script `IA` ne s'exécute-t-il pas dans `ServerStorage`, mais s'exécute dans la copie?
+
+{{% expand title="Corrigé 8" %}}
+```lua
+local modele = game:GetService("ServerStorage"):WaitForChild("Ennemi")
+
+local function faireApparaitre()
+	local ennemi = modele:Clone()
+	ennemi.Parent = workspace
+	ennemi:WaitForChild("Humanoid").Died:Connect(function()
+		task.wait(3)
+		ennemi:Destroy()
+		faireApparaitre()
+	end)
+end
+
+faireApparaitre()
+```
+Un `Script` s'exécute seulement dans le `Workspace` ou `ServerScriptService`. Chaque copie placée dans le `Workspace` démarre donc sa propre IA, avec sa propre mémoire.
+{{% /expand %}}
+
+---
+
+## Partie 9 – Menu de difficulté
+
+Le menu s'affiche sur le **client**, mais l'ennemi vit sur le **serveur**. Le client **demande** donc le changement avec un `RemoteEvent`. Le serveur valide la demande, puis enregistre la difficulté dans un **attribut** de `ReplicatedStorage`, copié automatiquement chez tous les clients.
+
+![Le menu de difficulté, avec la difficulté actuelle affichée en haut de l'écran](images/09_menu_difficulte.jpg)
+
+```mermaid
+sequenceDiagram
+    participant C as Client (menu)
+    participant S as Serveur
+    participant IA as Script IA
+    C->>S: ChangerDifficulte:FireServer("Difficile")
+    S->>S: vérifie la valeur, puis SetAttribute("Difficulte", "Difficile")
+    S-->>C: l'attribut est copié : le menu affiche « Difficile »
+    IA->>IA: lit l'attribut à chaque décision
+```
+
+### Exercice 9.1 – Mise en place
+
+Dans `ReplicatedStorage`, créez :
+
+- un **ModuleScript** `Difficulte` et collez-y le fichier [Difficulte.luau](code/Difficulte.luau). Il contient les réglages des trois niveaux (Facile, Normal, Difficile). Placé dans `ReplicatedStorage`, il est lisible par le client **et** le serveur;
+- un **RemoteEvent** `ChangerDifficulte`.
+
+### Exercice 9.2 – Le serveur valide
+
+Créez un **Script** `GestionDifficulte` dans `ServerScriptService` :
+
+```lua
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Difficulte = require(ReplicatedStorage:WaitForChild("Difficulte"))
+local evenement = ReplicatedStorage:WaitForChild("ChangerDifficulte")
+
+ReplicatedStorage:SetAttribute("Difficulte", "Normal")
+
+evenement.OnServerEvent:Connect(function(joueur, niveau)
+	-- À COMPLÉTER : si niveau n'est pas une chaîne (typeof) ou n'existe pas dans
+	-- Difficulte.NIVEAUX, faites un warn et arrêtez. Sinon, changez l'attribut.
+end)
+```
+
+**Question :** `OnServerEvent` reçoit toujours le joueur en premier paramètre. Pourquoi Roblox ne laisse-t-il pas le client dire qui il est?
+
+### Exercice 9.3 – Le menu (client)
+
+Dans `StarterPlayer > StarterPlayerScripts`, créez un **LocalScript** `InterfaceDifficulte` et collez-y le fichier [InterfaceDifficulte_depart.luau](code/InterfaceDifficulte_depart.luau). Sa partie 1 construit le menu; complétez les parties 2 à 4 : afficher la difficulté actuelle, envoyer le choix au serveur (`FireServer`), ouvrir et fermer le menu avec **M**.
+
+> [!note]
+> Le jeu est à la première personne : la souris est bloquée au centre. `Modal = true` sur les boutons la libère tant que le menu est visible.
+
+### Exercice 9.4 – L'IA suit la difficulté
+
+Dans le script `IA`, chargez le module (`require`), ajoutez la fonction ci-dessous au-dessus de la boucle, puis remplacez `local reglages = REGLAGES` par `local reglages = lireReglages()`.
+
+```lua
+local function lireReglages()
+	local niveau = ReplicatedStorage:GetAttribute("Difficulte")
+	return Difficulte.NIVEAUX[niveau] or Difficulte.NIVEAUX.Normal
+end
+```
+
+**Vérification :** le menu s'ouvre au départ. En **Facile**, l'ennemi est lent et voit à 50 studs; en **Difficile**, il est presque aussi rapide que vous et voit sur 180°. Output affiche *« VotreNom a choisi la difficulté Difficile »*.
+
+{{% expand title="Corrigé 9" %}}
+Serveur :
+```lua
+evenement.OnServerEvent:Connect(function(joueur, niveau)
+	if typeof(niveau) ~= "string" or Difficulte.NIVEAUX[niveau] == nil then
+		warn(joueur.Name .. " a envoyé une difficulté invalide :", niveau)
+		return
+	end
+	ReplicatedStorage:SetAttribute("Difficulte", niveau)
+	print(joueur.Name .. " a choisi la difficulté " .. niveau)
+end)
+```
+Client (parties 2 à 4) :
+```lua
+local function afficherDifficulte()
+	local actuel = ReplicatedStorage:GetAttribute("Difficulte") or "Normal"
+	etiquette.Text = "Difficulté : " .. actuel .. "   [M]"
+	for niveau, bouton in boutons do
+		bouton.UIStroke.Enabled = (niveau == actuel)
+	end
+end
+ReplicatedStorage:GetAttributeChangedSignal("Difficulte"):Connect(afficherDifficulte)
+afficherDifficulte()
+
+for niveau, bouton in boutons do
+	bouton.Activated:Connect(function()
+		evenement:FireServer(niveau)
+		menu.Visible = false
+	end)
+end
+
+UserInputService.InputBegan:Connect(function(entree, traiteParLeJeu)
+	if not traiteParLeJeu and entree.KeyCode == Enum.KeyCode.M then
+		menu.Visible = not menu.Visible
+	end
+end)
+```
+Un tricheur peut appeler `FireServer` avec n'importe quoi (`"Impossible"`, un nombre, une table) : le serveur doit vérifier. Et si le client pouvait dire qui il est, il pourrait se faire passer pour un autre joueur; c'est Roblox qui sait d'où vient le message. Remarquez aussi que le client ne change pas l'étiquette lui-même : il attend l'attribut du serveur. `or Difficulte.NIVEAUX.Normal` couvre le tout début de la partie, avant que le serveur ait créé l'attribut.
+{{% /expand %}}
+
+À la fin, votre Explorer devrait ressembler à ceci :
+
+![La structure finale dans l'Explorer](images/11_explorateur_complet.png)
+
+---
+
+## Défis (facultatifs)
+
+- **Compter les éliminations :** l'arme déclenche aussi l'événement `Eliminated`. Affichez le nombre d'ennemis éliminés dans le tableau des joueurs (indice : un dossier nommé `leaderstats` dans le joueur). Corrigé : [Score.luau](code/Score.luau).
+- **Animer l'ennemi :** il glisse sans bouger les jambes, car son script `Animate` est un `LocalScript`, qui ne s'exécute pas dans le `Workspace`. Collez cette ligne dans la barre de commande (**Window > Script > Command Bar**) pour le convertir en `Script` avec `RunContext = Client` :
+
+```lua
+local e = workspace:FindFirstChild("Ennemi") or game.ServerStorage.Ennemi local old = e.Animate local s = Instance.new("Script") s.Name = "Animate" s.RunContext = Enum.RunContext.Client s.Source = old.Source for _, c in old:GetChildren() do c.Parent = s end old:Destroy() s.Parent = e
+```
+
+- **Plusieurs ennemis**, un **curseur** de difficulté de 1 à 10, ou une difficulté que seul le premier joueur peut changer (vérifiée sur le serveur).
+
+---
+
+## Problèmes fréquents
+
+| Symptôme | Solution |
+|---|---|
+| L'ennemi ne bouge pas, ou erreur avec `SetNetworkOwner`. | Décochez **Anchored** sur ses parties. Vérifiez que `IA` est un `Script`, pas un `LocalScript`. |
+| *Infinite yield possible on ... WaitForChild("Patrouille")* | Le dossier `Patrouille` doit être dans le `Workspace`, avec ce nom exact. |
+| Les tirs ne lui font aucun dégât. | Utilisez un avatar sans accessoires (**Block Avatar**). |
+| On ne peut pas cliquer sur les boutons du menu. | `Modal = true` sur les boutons; le `LocalScript` doit être dans `StarterPlayerScripts`. |
+| Avertissement orange *ContentId ... failed* dans Output. | Il vient du gabarit, pas de votre code. Ignorez-le. |
+
+---
+
+## Corrigé complet
+
+- **Le projet Studio terminé :** [AtelierFPS_corrige.rbxl](code/AtelierFPS_corrige.rbxl). Double-cliquez pour l'ouvrir dans Studio.
+- **Les scripts :** [IA.luau](code/IA.luau) (dans `Ennemi`), [Reapparition.luau](code/Reapparition.luau) et [GestionDifficulte.luau](code/GestionDifficulte.luau) (dans `ServerScriptService`), [Difficulte.luau](code/Difficulte.luau) (dans `ReplicatedStorage`), [InterfaceDifficulte.luau](code/InterfaceDifficulte.luau) (dans `StarterPlayerScripts`) et [Score.luau](code/Score.luau).
+
+Ces fichiers sont aussi dans le dépôt Git, dans `content/Projet/remises/roblox_studio/atelier/code/`.
+
+---
+
+## Références
+
+- [Templates](https://create.roblox.com/docs/resources/templates) – Les gabarits *Laser Tag* et *FPS System*.
+- [Rig Generator](https://create.roblox.com/docs/studio/rig-builder) – Insérer un personnage.
+- [Raycasting](https://create.roblox.com/docs/workspace/raycasting) – `Raycast` et `RaycastParams`.
+- [Character pathfinding](https://create.roblox.com/docs/characters/pathfinding) – `CreatePath`, `ComputeAsync` et points de passage.
+- [Remote events and callbacks](https://create.roblox.com/docs/scripting/events/remote) – Communication client-serveur.
+- [Humanoid](https://create.roblox.com/docs/reference/engine/classes/Humanoid) et [GuiButton](https://create.roblox.com/docs/reference/engine/classes/GuiButton) – Références de l'API.
+- [Roblox Studio setup](https://create.roblox.com/docs/studio/setup) – Installation.
