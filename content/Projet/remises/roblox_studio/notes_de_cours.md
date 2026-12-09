@@ -16,10 +16,10 @@ Tout cela a été construit et programmé dans **Roblox Studio**.
 
 ### Qu'est-ce que Roblox Studio ?
 
-Roblox Studio est l'application gratuite qui sert à créer des jeux pour la plateforme Roblox. C'est à la fois:
+Roblox Studio est l'application gratuite qui sert à créer des jeux pour la plateforme Roblox. C'est à la fois :
 
 - **un éditeur 3D**, pour construire le monde du jeu ;
-- **un environnement de développement IDE**, pour programmer le comportement du jeu ;
+- **un environnement de développement (IDE)**, pour programmer le comportement du jeu ;
 - **un outil de test**, pour jouer au jeu directement dans l'éditeur ;
 - **un outil de publication**, pour rendre le jeu accessible aux joueurs.
 
@@ -44,7 +44,7 @@ Il n'existe pas de version officielle pour Linux. C'est pourquoi l'atelier ne pe
 
 Un jeu Roblox est **multijoueur dès le départ**. Il fonctionne selon un modèle client-serveur : le jeu tourne sur un serveur de Roblox, et chaque joueur s'y connecte avec son propre appareil. Ce modèle influence la façon de programmer, comme nous le verrons à la section 8.
 
-> 💡 Vous installerez Roblox Studio et créerez votre premier projet au début de l'atelier.
+> 💡 À la partie 0 de l'atelier, vous installerez Roblox Studio; à la partie 1, vous créerez votre premier projet à partir du gabarit *FPS System*.
 
 ## 2. L'interface de Studio
 
@@ -85,7 +85,7 @@ Studio permet de tester le jeu sans le publier :
 > [!warning] Attention
 > Les modifications faites pendant un test sont perdues quand vous l'arrêtez. Arrêtez toujours le test avant de modifier votre jeu.
 
-> 💡 Dans l'exercice 1 de l'atelier, vous utiliserez l'Explorer et Properties pour construire l'arène.
+> 💡 À la partie 1 de l'atelier, vous testerez le gabarit avec **F5** et parcourrez l'Explorer. À la partie 2, vous utiliserez Properties pour placer l'ennemi, le mur et les points de patrouille (`Position`, `Anchored`, `CanQuery`).
 
 ## 3. Le modèle de données
 
@@ -139,7 +139,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 `game` représente la racine du modèle de données. `GetService()` est la façon recommandée d'accéder à un service.
 
-> 💡 Dans l'atelier, vous placerez l'arène dans un `Folder` du `Workspace` (exercice 1), l'arme dans `StarterPack` (exercice 2) et l'ennemi sous forme de `Model` (exercice 3).
+> 💡 À la partie 1 de l'atelier, vous repérerez les armes dans `StarterPack`, leurs modules dans `ReplicatedStorage` et le script qui valide les tirs dans `ServerScriptService`. À la partie 2, l'ennemi sera un `Model` qui contient un `Humanoid`, et les points de patrouille seront rangés dans un `Folder` du `Workspace`.
 
 ## 4. Le langage Luau
 
@@ -155,7 +155,7 @@ local enVie = true -- booléen
 local arme = nil -- absence de valeur
 ```
 
-Le mot clé `local` limite la variable à son blox. Il est presque toujours préférable de déclarer les variables avec `local`.
+Le mot-clé `local` limite la variable à son bloc. Il est presque toujours préférable de déclarer les variables avec `local`.
 
 ### Conditions
 
@@ -179,7 +179,7 @@ local function infligerDegats(vieActuelle, degats)
 end
 
 vie = infligerDegats(vie, 25)
-print("Vie restance : " .. vie)
+print("Vie restante : " .. vie)
 ```
 
 L'opérateur `..` sert à concaténer des chaînes.
@@ -193,7 +193,7 @@ En Luau, la **table** est la seule structure de données. Elle sert à la fois d
 local armes = {"Pistolet", "Fusil", "Épée"}
 print(armes[1])   -- affiche "Pistolet"
 
---Dictionnaire
+-- Dictionnaire
 local ennemi = {
     nom = "Zombie",
     vie = 100,
@@ -218,7 +218,7 @@ end
 
 ```
 
-La deuxièeme boucle parcourt directement une table. C'est une simplification propre à Luau.
+La deuxième boucle parcourt directement une table. C'est une simplification propre à Luau.
 
 ### Typage graduel
 
@@ -230,7 +230,7 @@ local vie: number = 100
 local nom: string = "Alex"
 ```
 
-L'éditeur peut alors détecter certaines erreurs avant l'exécution, comme un TypeScript.
+L'éditeur peut alors détecter certaines erreurs avant l'exécution, comme en TypeScript.
 
 ### Comparaison avec C#
 
@@ -244,7 +244,7 @@ L'éditeur peut alors détecter certaines erreurs avant l'exécution, comme un T
 | Tableau | `string[] armes` | `local armes = {}` |
 | Affichage | `Console.WriteLine()` | `print()` |
 
-> 💡 Tous les scripts de l'atelier sont écrits en Luau. Gardez ce tableau sous la main pendant les exercices.
+> 💡 Dans l'atelier, les réglages de l'ennemi sont stockés dans une table (`REGLAGES`), et la partie 3 utilise une boucle `for` sur `Players:GetPlayers()` pour trouver le joueur le plus proche. À la partie 4, l'ordre des conditions dans un `and` évite de lancer un rayon inutile.
 
 ## 5. Les scripts
 
@@ -303,8 +303,7 @@ print("Dégâts de l'arme : " .. Config.DEGATS_ARME)
 
 Ainsi, pour changer les dégâts de l'arme, on modifie une seule valeur au lieu de chercher dans tous les scripts.
 
-> 💡 Dans l'exercice 4 de l'atelier, ... 
-
+> 💡 À la partie 3 de l'atelier, l'intelligence de l'ennemi est un `Script` nommé `IA` placé dans le modèle `Ennemi`. Comme son `RunContext` est `Legacy` et qu'il se trouve dans le `Workspace`, il s'exécute sur le serveur. À la partie 9, un `ModuleScript` regroupe les réglages de chaque niveau de difficulté.
 
 ## 6. Les événements
 
@@ -382,7 +381,7 @@ local connexion = piege.Touched:Connect(maFonction)
 connexion:Disconnect()
 ```
 
-> 💡 Dans l'exercice 5...
+> 💡 À la partie 6 de l'atelier, l'ennemi attaque au plus une fois par seconde. Comme l'IA tourne dans une seule boucle, un `task.wait(1)` la gèlerait : on mémorise plutôt le moment du dernier coup avec `time()`. À la partie 8, l'événement `Died` déclenche la réapparition de l'ennemi.
 
 ## 7. Positions, vecteurs et Humanoid
 
@@ -456,9 +455,11 @@ Roblox fournit des services qui évitent de tout programmer soi-même :
 - **Le raycasting** : `workspace:Raycast(origine, direction, parametres)` lance un rayon invisible et retourne la première pièce touchée, ou `nil`. On s'en sert pour vérifier qu'aucun mur ne sépare l'ennemi du joueur.
 - **Le PathfindingService** : il calcule un chemin qui contourne les obstacles et le retourne sous forme de points de passage (*waypoints*) que le personnage suit un à un.
 
+> 💡 L'atelier utilise tous ces outils : `.Magnitude` pour trouver le joueur le plus proche (partie 3), `workspace:Raycast` et `LookVector:Dot()` pour la ligne de vue et le champ de vision (partie 4), le PathfindingService pour contourner le mur (partie 5) et `TakeDamage` pour l'attaque (partie 6).
+
 ## 8. Le modèle client-serveur
 
-Un jeu Roblox est multijoueur par défaut. Le jeu tourne sur un **Serveur** de Roblox, et chaque joueur s'y connecte avec un **Client** : son ordinateur, sa console ou son téléphone. Le serveur joue le rôle d'**arbitre** : c'est lui qui détient l'état officiel du jeu.
+Un jeu Roblox est multijoueur par défaut. Le jeu tourne sur un **serveur** de Roblox, et chaque joueur s'y connecte avec un **client** : son ordinateur, sa console ou son téléphone. Le serveur joue le rôle d'**arbitre** : c'est lui qui détient l'état officiel du jeu.
 
 ### Qui fait quoi?
 
@@ -516,6 +517,7 @@ choisirDifficulte.OnServerEvent:Connect(function(joueur, niveau)
 	end
 	workspace:SetAttribute("Difficulte", niveau)
 end)
+```
 
 ### Les attributs
 
@@ -546,6 +548,7 @@ sequenceDiagram
     S-->>A: Réplication : nouvelle vie de l'ennemi
 ```
 
+> 💡 À la partie 1 de l'atelier, vous lirez le script serveur du gabarit qui valide chaque tir avant d'appliquer les dégâts. À la partie 5, `racine:SetNetworkOwner(nil)` empêche un client de contrôler la physique de l'ennemi, et l'attribut `Etat` rend son état visible aux clients. À la partie 9, vous créerez un menu de difficulté avec un `RemoteEvent` validé sur le serveur.
 
 ## 9. Cas d'utilisation et limites
 
@@ -565,6 +568,8 @@ sequenceDiagram
 | Plateforme | Les jeux tournent sur les serveurs de Roblox et dépendent de ses règles et de ses services. |
 | Publication | Un nouveau jeu est privé par défaut, et sa publication publique doit respecter les exigences de Roblox. |
 | Sécurité | Le client n'est jamais fiable : chaque action importante doit être validée sur le serveur. |
+
+> 💡 L'atelier illustre le prototypage rapide : grâce au gabarit *FPS System*, les armes, l'arène et la caméra sont déjà prêtes, et vous vous concentrez sur l'IA de l'ennemi.
 
 ## Sources
 
