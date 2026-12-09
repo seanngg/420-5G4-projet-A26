@@ -27,6 +27,8 @@ Le gabarit de Roblox fournit les armes, l'arène et la caméra. L'atelier fourni
 | 2 | Préparer la scène | 15 min |
 | 3 | Trouver le joueur le plus proche | 15 min |
 | 4 | Voir et entendre | 20 min |
+| 5 | Poursuivre en contournant les obstacles | 20 min |
+| 6 | Attaquer | 10 min |
 
 ---
 
@@ -255,3 +257,313 @@ On divise l'angle par 2 parce que le champ s'ouvre de chaque côté du regard. O
 
 ---
 
+## Partie 5 – Poursuivre en contournant les obstacles
+
+### Exercice 5.1 – Les états (code fourni)
+
+Ajoutez ce code au-dessus de la boucle `while`. Il affiche l'état au-dessus de la tête de l'ennemi : rien en patrouille, `?` en recherche, `!` en poursuite, `!!` en attaque.
+
+```lua
+racine:SetNetworkOwner(nil) -- le serveur garde le contrôle de la physique de l'ennemi
+
+local etat = nil
+local indicateur = Instance.new("BillboardGui")
+indicateur.Size = UDim2.fromOffset(60, 60)
+indicateur.StudsOffset = Vector3.new(0, 2.5, 0)
+indicateur.AlwaysOnTop = true
+indicateur.Parent = ennemi:WaitForChild("Head")
+local symbole = Instance.new("TextLabel")
+symbole.Size = UDim2.fromScale(1, 1)
+symbole.BackgroundTransparency = 1
+symbole.Font = Enum.Font.GothamBlack
+symbole.TextScaled = true
+symbole.TextStrokeTransparency = 0
+symbole.Text = ""
+symbole.Parent = indicateur
+
+local SYMBOLES = {
+	Patrouille = { texte = "", couleur = Color3.new(1, 1, 1) },
+	Recherche = { texte = "?", couleur = Color3.fromRGB(255, 200, 0) },
+	Poursuite = { texte = "!", couleur = Color3.fromRGB(255, 60, 60) },
+	Attaque = { texte = "!!", couleur = Color3.fromRGB(255, 60, 60) },
+}
+
+local function changerEtat(nouvelEtat)
+	if nouvelEtat ~= etat then
+		etat = nouvelEtat
+		ennemi:SetAttribute("Etat", etat)
+		symbole.Text = SYMBOLES[etat].texte
+		symbole.TextColor3 = SYMBOLES[etat].couleur
+		print("Ennemi :", etat)
+	end
+end
+```
+
+`SetNetworkOwner(nil)` : sinon, Roblox peut confier la physique de l'ennemi au client du joueur le plus proche. Le mouvement serait moins fluide, et un tricheur pourrait le déplacer.
+
+### Exercice 5.2 – Le pathfinding
+
+`humanoid:MoveTo(position)` fait marcher l'ennemi en ligne droite, donc dans le mur. Le **PathfindingService** calcule plutôt un chemin qui contourne les obstacles : une liste de **points de passage** (*waypoints*). Comme le joueur bouge sans arrêt, on recalcule le chemin à chaque décision et on avance seulement vers le **deuxième** point (le premier est la position actuelle).
+
+Ajoutez au-dessus de la boucle et complétez :
+
+```lua
+local chemin = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
+
+local function suivreChemin(destination)
+	-- À COMPLÉTER :
+	-- 1. chemin:ComputeAsync(racine.Position, destination) dans un pcall (elle peut échouer).
+	-- 2. En cas d'échec (erreur ou chemin.Status ~= Enum.PathStatus.Success) :
+	--    MoveTo en ligne droite (plan B), puis return.
+	-- 3. Sinon, prenez le 2e point de chemin:GetWaypoints(). Si son Action est
+	--    Enum.PathWaypointAction.Jump, mettez humanoid.Jump = true. Marchez vers lui.
+end
+```
+
+Dans la boucle, remplacez le `if cible then ... end` : avec une cible, passez à l'état `Poursuite` et marchez **droit** vers elle si `aLigneDeVue` (c'est plus rapide), sinon utilisez `suivreChemin`. Sans cible, passez à `Patrouille` et restez sur place (`MoveTo(racine.Position)`).
+
+**Vérification :** devant l'ennemi, un `!` apparaît et il vous poursuit. Cachez-vous derrière le mur, à moins de 12 studs : il vous entend et contourne le mur.
+
+{{% expand title="Corrigé 5.2" %}}
+```lua
+local function suivreChemin(destination)
+	local ok = pcall(function()
+		chemin:ComputeAsync(racine.Position, destination)
+	end)
+	if not ok or chemin.Status ~= Enum.PathStatus.Success then
+		humanoid:MoveTo(destination) -- plan B : ligne droite
+		return
+	end
+	local prochain = chemin:GetWaypoints()[2]
+	if prochain then
+		if prochain.Action == Enum.PathWaypointAction.Jump then
+			humanoid.Jump = true
+		end
+		humanoid:MoveTo(prochain.Position)
+	end
+end
+```
+Dans la boucle :
+```lua
+	if cible then
+		changerEtat("Poursuite")
+		if aLigneDeVue(cible) then
+			humanoid:MoveTo(cible.HumanoidRootPart.Position)
+		else
+			suivreChemin(cible.HumanoidRootPart.Position)
+		end
+	else
+		changerEtat("Patrouille")
+		humanoid:MoveTo(racine.Position)
+	end
+```
+Recalculer 10 fois par seconde convient pour quelques ennemis. Pour une destination fixe, la documentation de Roblox suit plutôt tous les points et recalcule seulement sur l'événement `Blocked`.
+{{% /expand %}}
+
+---
+
+## Partie 6 – Attaquer
+
+L'ennemi frappe s'il est à `PORTEE_ATTAQUE` ou moins, mais pas plus d'une fois par `delaiAttaque`. Pas de `task.wait(1)` : l'IA serait gelée. On mémorise plutôt le moment du dernier coup avec `time()` (secondes depuis le début de la partie).
+
+Ajoutez ce code au-dessus de la boucle et complétez :
+
+```lua
+local dernierCoup = 0
+
+local function attaquer(personnage, reglages)
+	-- À COMPLÉTER : si delaiAttaque secondes sont passées depuis dernierCoup,
+	-- mémorisez le moment présent et appelez Humanoid:TakeDamage(reglages.degats).
+end
+```
+
+Ajoutez l'état `Attaque` dans la boucle, avant la poursuite. **Vérification :** l'ennemi vous rejoint, le symbole devient `!!` et votre vie baisse de 10 par seconde.
+
+{{% expand title="Corrigé 6" %}}
+```lua
+local function attaquer(personnage, reglages)
+	local maintenant = time()
+	if maintenant - dernierCoup >= reglages.delaiAttaque then
+		dernierCoup = maintenant
+		personnage.Humanoid:TakeDamage(reglages.degats)
+	end
+end
+```
+```lua
+	if cible then
+		if distance <= PORTEE_ATTAQUE then
+			changerEtat("Attaque")
+			humanoid:MoveTo(cible.HumanoidRootPart.Position)
+			attaquer(cible, reglages)
+		else
+			changerEtat("Poursuite")
+			-- (poursuite inchangée)
+		end
+```
+C'est le serveur qui retire la vie : un script du joueur pourrait être modifié par un tricheur pour ne jamais en perdre.
+{{% /expand %}}
+
+### Le script complet à la fin de la partie 6
+
+Votre ennemi voit, entend, poursuit en contournant les obstacles et attaque. Si votre script ne fonctionne pas, comparez-le avec celui-ci : l'**ordre** des déclarations compte, car une fonction peut seulement utiliser ce qui est déclaré **au-dessus** d'elle.
+
+{{% expand title="Script IA complet (fin de la partie 6)" %}}
+```lua
+-- IA de l'ennemi (fin de la partie 6)
+-- Script (serveur) placé directement dans le modèle « Ennemi »
+
+local Players = game:GetService("Players")
+local PathfindingService = game:GetService("PathfindingService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage") -- servira à la partie 9
+local ServerScriptService = game:GetService("ServerScriptService") -- servira à la partie 7
+
+local ennemi = script.Parent
+local humanoid = ennemi:WaitForChild("Humanoid")
+local racine = ennemi:WaitForChild("HumanoidRootPart")
+local dossierPatrouille = workspace:WaitForChild("Patrouille") -- servira à la partie 7
+
+-- Réglages qui dépendront de la difficulté (partie 9)
+local REGLAGES = { vitesse = 14, degats = 10, delaiAttaque = 1, porteeVision = 80, angleVision = 120 }
+
+local PORTEE_OUIE = 12 -- entend un joueur à moins de 12 studs, même dans son dos
+local PORTEE_ATTAQUE = 5
+local DUREE_RECHERCHE = 8 -- secondes avant d'abandonner une recherche (partie 7)
+local INTERVALLE = 0.1 -- secondes entre deux décisions
+
+-- Partie 4 : les sens
+local parametresRayon = RaycastParams.new()
+parametresRayon.FilterType = Enum.RaycastFilterType.Exclude
+parametresRayon.FilterDescendantsInstances = { ennemi } -- le rayon ignore l'ennemi
+
+local function aLigneDeVue(personnage)
+	local origine = racine.Position
+	local direction = personnage.HumanoidRootPart.Position - origine
+	local resultat = workspace:Raycast(origine, direction, parametresRayon)
+	return resultat ~= nil and resultat.Instance:IsDescendantOf(personnage)
+end
+
+local function estDansChampDeVision(position, angle)
+	local versCible = (position - racine.Position).Unit
+	return racine.CFrame.LookVector:Dot(versCible) >= math.cos(math.rad(angle / 2))
+end
+
+-- Partie 3 : retourne le personnage vivant le plus proche que l'ennemi perçoit (ou nil), et sa distance
+local function percevoir(reglages)
+	local cible = nil
+	local distanceMin = math.huge
+	for _, joueur in Players:GetPlayers() do
+		local personnage = joueur.Character
+		if personnage then
+			local hum = personnage:FindFirstChildOfClass("Humanoid")
+			local hrp = personnage:FindFirstChild("HumanoidRootPart")
+			if hum and hrp and hum.Health > 0 then
+				local distance = (hrp.Position - racine.Position).Magnitude
+				local entend = distance <= PORTEE_OUIE
+				local voit = distance <= reglages.porteeVision
+					and estDansChampDeVision(hrp.Position, reglages.angleVision)
+					and aLigneDeVue(personnage)
+				if (voit or entend) and distance < distanceMin then
+					distanceMin = distance
+					cible = personnage
+				end
+			end
+		end
+	end
+	return cible, distanceMin
+end
+
+-- Partie 5 : les états et l'indicateur au-dessus de la tête
+racine:SetNetworkOwner(nil) -- le serveur garde le contrôle de la physique de l'ennemi
+
+local etat = nil
+local indicateur = Instance.new("BillboardGui")
+indicateur.Size = UDim2.fromOffset(60, 60)
+indicateur.StudsOffset = Vector3.new(0, 2.5, 0)
+indicateur.AlwaysOnTop = true
+indicateur.Parent = ennemi:WaitForChild("Head")
+local symbole = Instance.new("TextLabel")
+symbole.Size = UDim2.fromScale(1, 1)
+symbole.BackgroundTransparency = 1
+symbole.Font = Enum.Font.GothamBlack
+symbole.TextScaled = true
+symbole.TextStrokeTransparency = 0
+symbole.Text = ""
+symbole.Parent = indicateur
+
+local SYMBOLES = {
+	Patrouille = { texte = "", couleur = Color3.new(1, 1, 1) },
+	Recherche = { texte = "?", couleur = Color3.fromRGB(255, 200, 0) },
+	Poursuite = { texte = "!", couleur = Color3.fromRGB(255, 60, 60) },
+	Attaque = { texte = "!!", couleur = Color3.fromRGB(255, 60, 60) },
+}
+
+local function changerEtat(nouvelEtat)
+	if nouvelEtat ~= etat then
+		etat = nouvelEtat
+		ennemi:SetAttribute("Etat", etat)
+		symbole.Text = SYMBOLES[etat].texte
+		symbole.TextColor3 = SYMBOLES[etat].couleur
+		print("Ennemi :", etat)
+	end
+end
+
+-- Partie 5 : le pathfinding
+local chemin = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
+
+local function suivreChemin(destination)
+	local ok = pcall(function()
+		chemin:ComputeAsync(racine.Position, destination)
+	end)
+	if not ok or chemin.Status ~= Enum.PathStatus.Success then
+		humanoid:MoveTo(destination) -- plan B : ligne droite
+		return
+	end
+	local prochain = chemin:GetWaypoints()[2]
+	if prochain then
+		if prochain.Action == Enum.PathWaypointAction.Jump then
+			humanoid.Jump = true
+		end
+		humanoid:MoveTo(prochain.Position)
+	end
+end
+
+-- Partie 6 : l'attaque
+local dernierCoup = 0
+
+local function attaquer(personnage, reglages)
+	local maintenant = time()
+	if maintenant - dernierCoup >= reglages.delaiAttaque then
+		dernierCoup = maintenant
+		personnage.Humanoid:TakeDamage(reglages.degats)
+	end
+end
+
+-- La boucle : percevoir, décider, agir
+while humanoid.Health > 0 do
+	local reglages = REGLAGES
+	humanoid.WalkSpeed = reglages.vitesse
+	local cible, distance = percevoir(reglages)
+
+	if cible then
+		if distance <= PORTEE_ATTAQUE then
+			changerEtat("Attaque")
+			humanoid:MoveTo(cible.HumanoidRootPart.Position)
+			attaquer(cible, reglages)
+		else
+			changerEtat("Poursuite")
+			if aLigneDeVue(cible) then
+				humanoid:MoveTo(cible.HumanoidRootPart.Position)
+			else
+				suivreChemin(cible.HumanoidRootPart.Position)
+			end
+		end
+	else
+		changerEtat("Patrouille")
+		humanoid:MoveTo(racine.Position) -- reste sur place (la ronde arrive à la partie 7)
+	end
+	task.wait(INTERVALLE)
+end
+```
+{{% /expand %}}
+
+---
