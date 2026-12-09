@@ -455,3 +455,93 @@ Roblox fournit des services qui évitent de tout programmer soi-même :
 
 - **Le raycasting** : `workspace:Raycast(origine, direction, parametres)` lance un rayon invisible et retourne la première pièce touchée, ou `nil`. On s'en sert pour vérifier qu'aucun mur ne sépare l'ennemi du joueur.
 - **Le PathfindingService** : il calcule un chemin qui contourne les obstacles et le retourne sous forme de points de passage (*waypoints*) que le personnage suit un à un.
+
+## 8. Le modèle client-serveur
+
+Un jeu Roblox est multijoueur par défaut. Le jeu tourne sur un **Serveur** de Roblox, et chaque joueur s'y connecte avec un **Client** : son ordinateur, sa console ou son téléphone. Le serveur joue le rôle d'**arbitre** : c'est lui qui détient l'état officiel du jeu.
+
+### Qui fait quoi?
+
+| Côté | Responsabilités | Exemple dans un jeu de tir |
+|---|---|---|
+| **Serveur** | Règles du jeu, points de vie, IA, sauvegardes | L'IA de l'ennemi, les dégâts, la réapparition |
+| **Client** | Affichage, caméra, interface, clavier et souris | La détection du tir, un menu |
+
+### La réplication
+
+La **réplication** garde les clients synchronisés avec le serveur. Quand le serveur modifie une instance (une position, une propriété, un attribut), le changement est copié automatiquement vers tous les clients. L'inverse n'est **pas** vrai : si un client modifie la vie de l'ennemi dans son propre jeu, le serveur et les autres joueurs ne voient rien.
+
+Il existe une exception importante : la **propriété réseau** (*network ownership*). Pour alléger le serveur, Roblox peut confier la simulation physique de certaines pièces non ancrées à un client, par exemple le personnage d'un joueur. Roblox ne peut pas vérifier ces calculs : un tricheur peut donc déplacer les pièces qu'il contrôle. Le serveur peut reprendre le contrôle d'un objet important avec `piece:SetNetworkOwner(nil)`.
+
+### Ne jamais faire confiance au client
+
+Un joueur contrôle entièrement son appareil. Il peut modifier le code de son client et envoyer n'importe quoi au serveur.
+
+> [!warning] Règle d'or
+> **Le client demande, le serveur vérifie et décide.** Tout ce qui compte (dégâts, points, achats) se décide sur le serveur.
+
+### Communiquer avec un RemoteEvent
+
+Pour envoyer un message entre le client et le serveur, on utilise un `RemoteEvent`, placé dans `ReplicatedStorage` pour que les deux côtés y aient accès.
+
+| Direction | Envoi | Réception |
+|---|---|---|
+| Client → serveur | `evenement:FireServer(donnees)` | `evenement.OnServerEvent:Connect(function(joueur, donnees) ... end)` |
+| Serveur → un client | `evenement:FireClient(joueur, donnees)` | `evenement.OnClientEvent:Connect(function(donnees) ... end)` |
+| Serveur → tous | `evenement:FireAllClients(donnees)` | `evenement.OnClientEvent:Connect(function(donnees) ... end)` |
+
+Côté serveur, **le premier paramètre est toujours le joueur qui a envoyé le message**. Roblox l'ajoute lui-même : le client ne peut pas le falsifier. Les autres paramètres, eux, viennent du client et doivent être vérifiés.
+
+Exemple : un joueur choisit un niveau de difficulté.
+
+```lua
+-- Client (LocalScript) : envoie le choix du joueur
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local choisirDifficulte = ReplicatedStorage:WaitForChild("ChoisirDifficulte")
+
+choisirDifficulte:FireServer("Difficile")
+```
+
+```lua
+-- Serveur (Script dans ServerScriptService) : vérifie avant d'agir
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local choisirDifficulte = ReplicatedStorage.ChoisirDifficulte
+
+local NIVEAUX_VALIDES = { Facile = true, Normal = true, Difficile = true }
+
+choisirDifficulte.OnServerEvent:Connect(function(joueur, niveau)
+	if typeof(niveau) ~= "string" or not NIVEAUX_VALIDES[niveau] then
+		warn(joueur.Name .. " a envoyé une valeur invalide")
+		return
+	end
+	workspace:SetAttribute("Difficulte", niveau)
+end)
+
+### Les attributs
+
+Un **attribut** est une valeur personnalisée qu'on ajoute à n'importe quelle instance, comme une propriété maison. Quand le serveur le modifie, le changement est répliqué vers les clients.
+
+```lua
+workspace:SetAttribute("Difficulte", "Difficile")   -- écrire
+print(workspace:GetAttribute("Difficulte"))         -- lire
+
+-- Réagir à un changement, par exemple pour mettre à jour l'interface
+workspace:GetAttributeChangedSignal("Difficulte"):Connect(function()
+	print("Nouvelle difficulté :", workspace:GetAttribute("Difficulte"))
+end)
+```
+
+### Exemple complet : un tir
+
+```mermaid
+sequenceDiagram
+    participant C as Client du joueur
+    participant S as Serveur
+    participant A as Autres clients
+    C->>C: Le joueur clique (Activated)
+    C->>S: FireServer : « j'ai touché l'ennemi »
+    S->>S: Vérifie la distance, l'angle et les murs
+    S->>S: humanoid:TakeDamage(...)
+    S-->>C: Réplication : nouvelle vie de l'ennemi
+    S-->>A: Réplication : nouvelle vie de l'ennemi
+```
