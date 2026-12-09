@@ -545,3 +545,50 @@ sequenceDiagram
     S-->>C: Réplication : nouvelle vie de l'ennemi
     S-->>A: Réplication : nouvelle vie de l'ennemi
 ```
+
+
+## 9. Cas d'utilisation et limites
+
+### À quoi sert Roblox Studio?
+
+- **Jeux multijoueurs** : le serveur, la réplication et l'hébergement sont fournis, sans infrastructure à gérer.
+- **Prototypage rapide** : on teste une idée de jeu en quelques heures grâce aux gabarits et aux modèles prêts à l'emploi.
+- **Apprentissage de la programmation** : on voit immédiatement le résultat de son code dans un monde 3D.
+- **Expériences variées** : simulations, jeux de rôle, mondes éducatifs.
+
+### Les limites
+
+| Limite | Explication |
+|---|---|
+| Systèmes d'exploitation | Studio fonctionne seulement sous Windows et macOS. |
+| Langage | Les jeux se programment en Luau, un langage propre à l'écosystème Roblox. |
+| Plateforme | Les jeux tournent sur les serveurs de Roblox et dépendent de ses règles et de ses services. |
+| Publication | Un nouveau jeu est privé par défaut, et sa publication publique doit respecter les exigences de Roblox. |
+| Sécurité | Le client n'est jamais fiable : chaque action importante doit être validée sur le serveur. |
+
+## Sources
+
+Documentation officielle de Roblox (Creator Hub) :
+
+- [Roblox Studio setup](https://create.roblox.com/docs/studio/setup)
+- [Install Roblox Studio](https://create.roblox.com/docs/tutorials/curriculums/studio/install-studio)
+- [Roblox Studio](https://create.roblox.com/docs/studio)
+- [Onboarding for developers](https://create.roblox.com/docs/onboarding/developers) (source pivot de la veille)
+- [Data model](https://create.roblox.com/docs/projects/data-model)
+- [Scripting](https://create.roblox.com/docs/scripting)
+- [Script types and locations](https://create.roblox.com/docs/scripting/locations)
+- [Luau](https://create.roblox.com/docs/luau)
+- [Events](https://create.roblox.com/docs/scripting/events)
+- [Humanoid (référence de l'API)](https://create.roblox.com/docs/reference/engine/classes/Humanoid)
+- [Raycasting](https://create.roblox.com/docs/workspace/raycasting)
+- [Character pathfinding](https://create.roblox.com/docs/characters/pathfinding)
+- [Client-server runtime](https://create.roblox.com/docs/projects/client-server)
+- [Remote events and callbacks](https://create.roblox.com/docs/scripting/events/remote)
+- [Attributes](https://create.roblox.com/docs/scripting/attributes)
+- [Network ownership](https://create.roblox.com/docs/physics/network-ownership)
+- [Publish games and places](https://create.roblox.com/docs/production/publishing/publish-games-and-places)
+
+Langage Luau :
+
+- [luau.org](https://luau.org/)
+- [Dépôt luau-lang/luau sur GitHub](https://github.com/luau-lang/luau)
