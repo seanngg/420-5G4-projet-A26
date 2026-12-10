@@ -50,6 +50,8 @@ Un jeu Roblox est **multijoueur dès le départ**. Il fonctionne selon un modèl
 
 Quand vous ouvrez un projet dans Roblox Studio, l'écran est divisé en plusieurs fenêtres. Chacune a un rôle précis, un peu comme les panneaux d'un IDE comme Visual Studio.
 
+![L'interface de Roblox Studio : la Toolbox à gauche, la vue 3D au centre, l'Explorer et Properties à droite, Output en bas](images/01_interface.png)
+
 ### Les fenêtres principales
 
 | Fenêtre | Rôle | Comparaison |
@@ -90,6 +92,8 @@ Studio permet de tester le jeu sans le publier :
 ## 3. Le modèle de données
 
 Tout ce qui existe dans un jeu Roblox fait partie d'une seule grande structure : le **modèle de données** (*data model*). C'est une arborescence d'objets qui décrit tout le jeu : le monde 3D, l'éclairage, les scripts, les joueurs, etc. C'est cette arborescence que vous voyez dans l'Explorer.
+
+![L'Explorer affiche le modèle de données : les services de premier niveau et le contenu du Workspace](images/02_modele_donnees.png)
 
 ### Les instances
 
@@ -325,6 +329,8 @@ Players.PlayerAdded:Connect(quandJoueurArrive)
 
 Ici, `PlayerAdded` se déclenche chaque fois qu'un joueur se connecte, et Roblox passe le joueur en paramètre à la fonction.
 
+![Le jeu en mode Play : l'ennemi vient d'être vaincu, et Output affiche les messages des événements PlayerAdded et Died](images/06_mode_play_output.png)
+
 ### Les événements les plus utilisés
 
 | Événement | Objet | Se déclenche quand… | Paramètre reçu |
@@ -434,6 +440,8 @@ end
 
 En comparant cette valeur au cosinus d'un angle, on obtient un **champ de vision** en forme de cône.
 
+![Vue de dessus du champ de vision de l'ennemi : un joueur est vu si le produit scalaire entre le regard et la direction vers lui est au moins 0,5](images/05_champ_de_vision.png)
+
 ### Le Humanoid
 
 Un personnage Roblox est un `Model` qui contient un objet `Humanoid`. C'est lui qui gère la vie et le déplacement :
@@ -446,14 +454,78 @@ Un personnage Roblox est un `Model` qui contient un objet `Humanoid`. C'est lui 
 | `TakeDamage(montant)` | Retire des points de vie |
 | `Died` | Événement déclenché à la mort (section 6) |
 
+![Le modèle Ennemi dans l'Explorer et les propriétés de son Humanoid : Health, MaxHealth et WalkSpeed](images/03_humanoid.png)
+
 Pour savoir si une pièce touchée appartient à un personnage, on cherche un `Humanoid` dans son parent : `piece.Parent:FindFirstChildOfClass("Humanoid")`.
 
 ### Des outils intégrés pour l'IA
 
-Roblox fournit des services qui évitent de tout programmer soi-même :
+Roblox fournit deux services qui évitent de tout programmer soi-même : le **raycasting**, pour savoir ce que l'ennemi peut voir, et le **PathfindingService**, pour savoir par où il peut passer.
 
-- **Le raycasting** : `workspace:Raycast(origine, direction, parametres)` lance un rayon invisible et retourne la première pièce touchée, ou `nil`. On s'en sert pour vérifier qu'aucun mur ne sépare l'ennemi du joueur.
-- **Le PathfindingService** : il calcule un chemin qui contourne les obstacles et le retourne sous forme de points de passage (*waypoints*) que le personnage suit un à un.
+#### Le raycasting : y a-t-il un obstacle?
+
+Le produit scalaire dit si le joueur est **devant** l'ennemi, mais pas s'il est **caché** derrière un mur. Pour le savoir, on lance un **rayon** : une ligne invisible qui part d'un point, avance dans une direction et s'arrête sur la première pièce qu'elle rencontre.
+
+`workspace:Raycast(origine, direction, parametres)` reçoit :
+
+- **`origine`** : le point de départ du rayon (un `Vector3`);
+- **`direction`** : un `Vector3` dont la **longueur est la longueur du rayon**. Pour viser le joueur, on utilise donc `positionJoueur - origine`;
+- **`parametres`** (facultatif) : un objet `RaycastParams` qui indique quoi ignorer.
+
+La méthode retourne un `RaycastResult`, ou `nil` si le rayon n'a rien touché. Le résultat contient entre autres `Instance`, la pièce touchée, et `Position`, le point d'impact.
+
+```lua
+local parametres = RaycastParams.new()
+parametres.FilterType = Enum.RaycastFilterType.Exclude
+parametres.FilterDescendantsInstances = { ennemi } -- le rayon ignore l'ennemi lui-même
+
+local origine = racine.Position
+local direction = personnage.HumanoidRootPart.Position - origine
+local resultat = workspace:Raycast(origine, direction, parametres)
+
+if resultat and resultat.Instance:IsDescendantOf(personnage) then
+	print("Ligne de vue dégagée : l'ennemi voit le joueur")
+else
+	print("Un obstacle cache le joueur")
+end
+```
+
+Sans le filtre, le rayon partirait de l'intérieur du corps de l'ennemi et le toucherait en premier. On peut aussi exclure une pièce de tous les rayons en décochant sa propriété `CanQuery`.
+
+> [!tip] Astuce
+> Lancer un rayon coûte plus cher qu'un simple calcul de distance. On vérifie donc d'abord la distance et le champ de vision, puis on lance le rayon seulement si c'est nécessaire.
+
+#### Le PathfindingService : par où passer?
+
+`humanoid:MoveTo(position)` fait marcher un personnage **en ligne droite**. Si un mur se trouve entre lui et sa destination, il fonce dans le mur. Le **PathfindingService** calcule plutôt un chemin qui contourne les obstacles, puis le découpe en **points de passage** (*waypoints*) que le personnage suit un à un.
+
+On l'utilise en quatre étapes :
+
+1. **Créer un chemin** avec `PathfindingService:CreatePath()`, en précisant la taille du personnage (`AgentRadius`, `AgentHeight`) et s'il peut sauter (`AgentCanJump`).
+2. **Calculer le chemin** avec `chemin:ComputeAsync(depart, arrivee)`. Ce calcul peut échouer, donc on l'appelle dans un `pcall`.
+3. **Vérifier le résultat** : `chemin.Status` doit valoir `Enum.PathStatus.Success`. Sinon, il n'existe pas de chemin.
+4. **Suivre les points** retournés par `chemin:GetWaypoints()`, dans l'ordre. Chaque point a une `Position` et une `Action`; si l'action est `Enum.PathWaypointAction.Jump`, le personnage doit sauter.
+
+```lua
+local PathfindingService = game:GetService("PathfindingService")
+local chemin = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
+
+local ok = pcall(function()
+	chemin:ComputeAsync(racine.Position, destination)
+end)
+
+if ok and chemin.Status == Enum.PathStatus.Success then
+	for _, point in chemin:GetWaypoints() do
+		if point.Action == Enum.PathWaypointAction.Jump then
+			humanoid.Jump = true
+		end
+		humanoid:MoveTo(point.Position)
+		humanoid.MoveToFinished:Wait() -- attend d'arriver au point
+	end
+end
+```
+
+Cet exemple suit tout le chemin d'un coup, ce qui convient à une cible immobile. Pour poursuivre un joueur qui bouge sans arrêt, on recalcule plutôt le chemin à chaque décision de l'IA et on avance seulement vers le **prochain** point.
 
 > 💡 L'atelier utilise tous ces outils : `.Magnitude` pour trouver le joueur le plus proche (partie 3), `workspace:Raycast` et `LookVector:Dot()` pour la ligne de vue et le champ de vision (partie 4), le PathfindingService pour contourner le mur (partie 5) et `TakeDamage` pour l'attaque (partie 6).
 
@@ -467,6 +539,22 @@ Un jeu Roblox est multijoueur par défaut. Le jeu tourne sur un **serveur** de R
 |---|---|---|
 | **Serveur** | Règles du jeu, points de vie, IA, sauvegardes | L'IA de l'ennemi, les dégâts, la réapparition |
 | **Client** | Affichage, caméra, interface, clavier et souris | La détection du tir, un menu |
+
+```mermaid
+flowchart LR
+    subgraph S["Serveur (arbitre)"]
+        IA["IA de l'ennemi"]
+        V["Validation des tirs"]
+        D["Dégâts et vie"]
+    end
+    C1["Client du joueur 1<br/>caméra, interface, tir"]
+    C2["Client du joueur 2<br/>caméra, interface, tir"]
+    C1 -- "RemoteEvent : demande" --> V
+    C2 -- "RemoteEvent : demande" --> V
+    V --> D
+    S -- "Réplication de l'état" --> C1
+    S -- "Réplication de l'état" --> C2
+```
 
 ### La réplication
 
@@ -491,6 +579,8 @@ Pour envoyer un message entre le client et le serveur, on utilise un `RemoteEven
 | Serveur → un client | `evenement:FireClient(joueur, donnees)` | `evenement.OnClientEvent:Connect(function(donnees) ... end)` |
 | Serveur → tous | `evenement:FireAllClients(donnees)` | `evenement.OnClientEvent:Connect(function(donnees) ... end)` |
 
+![Dans l'Explorer : le RemoteEvent et le module partagé dans ReplicatedStorage, le script serveur dans ServerScriptService et le menu dans StarterPlayerScripts](images/04_remoteevent.png)
+
 Côté serveur, **le premier paramètre est toujours le joueur qui a envoyé le message**. Roblox l'ajoute lui-même : le client ne peut pas le falsifier. Les autres paramètres, eux, viennent du client et doivent être vérifiés.
 
 Exemple : un joueur choisit un niveau de difficulté.
@@ -498,24 +588,24 @@ Exemple : un joueur choisit un niveau de difficulté.
 ```lua
 -- Client (LocalScript) : envoie le choix du joueur
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local choisirDifficulte = ReplicatedStorage:WaitForChild("ChoisirDifficulte")
+local changerDifficulte = ReplicatedStorage:WaitForChild("ChangerDifficulte")
 
-choisirDifficulte:FireServer("Difficile")
+changerDifficulte:FireServer("Difficile")
 ```
 
 ```lua
 -- Serveur (Script dans ServerScriptService) : vérifie avant d'agir
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local choisirDifficulte = ReplicatedStorage.ChoisirDifficulte
+local changerDifficulte = ReplicatedStorage.ChangerDifficulte
 
 local NIVEAUX_VALIDES = { Facile = true, Normal = true, Difficile = true }
 
-choisirDifficulte.OnServerEvent:Connect(function(joueur, niveau)
+changerDifficulte.OnServerEvent:Connect(function(joueur, niveau)
 	if typeof(niveau) ~= "string" or not NIVEAUX_VALIDES[niveau] then
 		warn(joueur.Name .. " a envoyé une valeur invalide")
 		return
 	end
-	workspace:SetAttribute("Difficulte", niveau)
+	ReplicatedStorage:SetAttribute("Difficulte", niveau)
 end)
 ```
 
